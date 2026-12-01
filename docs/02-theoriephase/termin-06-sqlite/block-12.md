@@ -9,7 +9,7 @@ lernziele:
   - "Ihr könnt den Ablauf eines SQLite-Zugriffs in C (öffnen, vorbereiten, binden, lesen, freigeben, schließen) beschreiben und in einem Programm erkennen."
   - "Ihr könnt erklären, warum Eingaben mit Parametern gebunden statt in den SQL-Text eingesetzt werden, und warum nach jedem Öffnen die Fremdschlüssel eingeschaltet werden müssen."
   - "Ihr könnt mit KI-Unterstützung ein C-Programm mit SQLite-Anbindung entwickeln, den Vorschlag der KI gegen eine Checkliste prüfen und korrigieren und dokumentieren, was ihr übernommen, geändert und verworfen habt."
-musterloesungen_sichtbar: false
+musterloesungen_sichtbar: true
 fallstudie: "BestTec (Übung); Vokabeltrainer mit den Tabellen lektion und vokabel (Aufgabe)"
 ki_einsatz: stufe_3_pflicht_reflexion
 bearbeitungsstatus: entworfen
