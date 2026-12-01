@@ -10,7 +10,7 @@ lernziele:
   - "Ihr könnt mit der Konsole sqlite3 eine Datenbank öffnen, ein Skript einlesen und Abfragen ausführen."
   - "Ihr könnt typische Unterschiede zwischen SQL Server und SQLite erkennen (Datentypen, Dialekt, Fremdschlüssel, Trigger) und ein von einer KI übersetztes Skript darauf prüfen."
   - "Ihr könnt begründen, ob für ein Szenario SQLite oder ein Datenbankserver besser geeignet ist."
-musterloesungen_sichtbar: false
+musterloesungen_sichtbar: true
 fallstudie: "BestTec (Lehrbrief Anhang 9.2, S. 97–98) in SQLite; Sensor-Messreihe eines Prüfstands"
 ki_einsatz: stufe_1_nachschlagewerk
 bearbeitungsstatus: entworfen

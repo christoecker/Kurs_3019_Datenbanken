@@ -50,6 +50,7 @@ local function snippet(block)
     text = table.concat(out, "\n")
   end
   text = text:gsub("[ \t]*%-%- %(%d+%)!", "")  -- Annotationsmarken entfernen
+  text = text:gsub("[ \t]*//[ \t]*%(%d+%)!", "")  -- dito in C-Dateien
   text = text:gsub("%s+$", "")
   -- Zu lange Zeilen mit Endkommentar: Kommentar in eigene Zeile davor (sonst ragt er über den Rand)
   local out = {}
