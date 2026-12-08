@@ -463,6 +463,9 @@ sind, unabhängig von eigenen Anwendungsdatenbanken.
 **Trigger**
 : Ein Programm in der Datenbank, das automatisch ausgeführt wird, wenn sich Daten einer Tabelle durch `INSERT`, `UPDATE` oder `DELETE` ändern. In SQL Server läuft er einmal pro Anweisung für alle betroffenen Zeilen und kennt `AFTER` und `INSTEAD OF`. In SQLite läuft ein Trigger dagegen einmal pro betroffener Zeile und liest alte und neue Werte aus `OLD` und `NEW`.
 
+**TwinCAT Database Server (TF6420)**
+: Zusatzfunktion von Beckhoff, über die eine TwinCAT-SPS mit Datenbanken wie SQL Server arbeitet. Der Server läuft auf dem Steuerungsrechner und vermittelt zwischen SPS und Datenbank; die Verbindungsdaten werden mit einem eigenen Konfigurationswerkzeug hinterlegt. In der SPS stehen dafür Bausteine der Bibliothek `Tc3_Database` bereit, deren Aufrufe asynchron über mehrere Zyklen laufen.
+
 **Typaffinität (SQLite)**
 : Die Eigenschaft einer SQLite-Spalte, Werte in den vorgeschlagenen Typ umzuwandeln, wenn das möglich ist, und sie sonst unverändert zu speichern. Der angegebene Typ ist dadurch nur eine Empfehlung und kein Zwang.
 

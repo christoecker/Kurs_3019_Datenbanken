@@ -57,7 +57,9 @@ exclude_docs: |
   02-theoriephase/termin-*/skript/
   02-theoriephase/termin-*/intern/
   00-projektsteuerung/stundenplan.md
-  02-theoriephase/termin-07-twincat-sps/
+  02-theoriephase/termin-07-twincat-sps/*
+  !02-theoriephase/termin-07-twincat-sps/index.md
+  !02-theoriephase/termin-07-twincat-sps/block-*.md
 
 extra_css:
   - stylesheets/extra.css?v=20261022b
@@ -93,6 +95,8 @@ nav:
           - 02-theoriephase/termin-06-sqlite/index.md
           - "SQLite auf der Konsole": 02-theoriephase/termin-06-sqlite/block-11.md
           - "SQLite im C-Programm": 02-theoriephase/termin-06-sqlite/block-12.md
+      - "Termin 7":
+          - 02-theoriephase/termin-07-twincat-sps/index.md
   - Praxisphase:
       - "Woche 1": 01-praxisphase/woche-01/woche-01.md
       - "Woche 2": 01-praxisphase/woche-02/woche-02.md
