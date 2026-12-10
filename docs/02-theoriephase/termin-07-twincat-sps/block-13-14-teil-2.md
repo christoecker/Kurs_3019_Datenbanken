@@ -40,11 +40,6 @@ kann nur nachfragen.
     - Ihr könnt den Verbindungsaufbau Zyklus für Zyklus nachvollziehen
       und Fehlerzustände an der Anlage erkennen.
 
-!!! tip "Rettungsstand für Teil 2"
-    Der SPS-Code hat sich in Teil 1 nicht geändert. Wer hier neu
-    einsteigt, braucht den Start-Stand von der Übersichtsseite und die Skripte 01 bis 04 aus
-    Teil 1 (in SSMS als `sa` ausführen).
-
 ---
 
 ### 3.1 Den Database Server konfigurieren <span class="zeitangabe">ca. 10 Min.</span> { data-toc-label="3.1 Den Database Server konfigurieren" }
@@ -61,9 +56,48 @@ Welche Datenbank er mit welchem Login anspricht, legt ihr einmal im
 **Configurator** fest. Die SPS nennt später nur noch eine Nummer, die
 **Datenbank-ID**.
 
-✏️ **In der Gruppe:** Öffnet den Configurator des TwinCAT Database
-Server, wählt als Zielsystem den IPC eures Racks und legt eine neue
-Datenbankverbindung an:
+```mermaid
+%%{init: {"block": {"padding": 14}, "themeVariables": {"fontSize": "18px"}}}%%
+block-beta
+  columns 1
+  block:ipc
+    columns 3
+    ipcTitel["IPC<span style='visibility:hidden'>xxxxxxxxxxxxxxxxx</span>"] space space
+    sps["SPS"] dbs["TwinCAT Database Server"] sql["MS SQL Server"]
+  end
+  space
+  block:dev
+    columns 3
+    tc["TwinCAT 3"] cfg["TF6420 Configurator"] ssms["SSMS"]
+    devTitel["Entwicklungsrechner<span style='visibility:hidden'>xxxxx</span>"] space space
+  end
+  sps<-- "ADS" <-->dbs
+  dbs<-- "SQL" <-->sql
+  tc-.-sps
+  cfg-.-dbs
+  ssms-.-sql
+  style ipcTitel fill:transparent,stroke:none
+  style devTitel fill:transparent,stroke:none
+  style ipc fill:white,stroke:#555,stroke-width:2px,stroke-dasharray:6 4
+  style dev fill:white,stroke:#555,stroke-width:2px,stroke-dasharray:6 4
+```
+
+Auf eurem Laptop laufen nur die Werkzeuge zum Einrichten: TwinCAT 3 lädt
+das Programm in die SPS, der Configurator schreibt die
+Verbindungsdaten in den Database Server und SSMS verbindet sich mit dem
+SQL Server. Alles, was im Betrieb läuft, liegt auf dem IPC.
+
+✏️ **In der Gruppe:**
+
+1. Startet auf eurem Laptop den **TF6420 Configurator**. Ihr habt ihn
+   in der Vorbereitung mit TF6420 installiert.
+2. Wählt als Zielsystem den IPC eures Racks. Die Verbindung dorthin
+   kennt euer Laptop schon aus dem Demo-Prozess.
+3. Legt eine neue Datenbankverbindung mit diesen Einstellungen an. Als
+   Server steht dort `localhost`, obwohl ihr am Laptop sitzt: Die
+   Verbindung zum SQL Server baut später nicht euer Laptop auf, sondern
+   der Database Server auf dem IPC, und für ihn läuft der SQL Server auf
+   demselben Rechner.
 
 | Einstellung | Wert |
 |---|---|
@@ -81,12 +115,13 @@ Zum Test öffnet ihr im Configurator den SQL Query Editor und führt
 `SELECT * FROM PROZESSPARAMETER` aus. Erscheint die Zeile mit den
 Startwerten, steht die Verbindung.
 
-Die SPS braucht die Datenbank-ID als Konstante. Ersetzt die Deklaration
-von `GVL_Param`:
+In TwinCAT: Die SPS braucht die Datenbank-ID als
+Konstante. Ersetzt die Deklaration von `GVL_Param`. Neu sind nur die
+beiden hervorgehobenen Zeilen.
 
 ??? example "Zum Einfügen: `GVL_Param` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="11 12"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-3-2.st:GVL_Param-dekl"
     ```
 
@@ -95,10 +130,12 @@ von `GVL_Param`:
 <quiz>
 Ordnet jeder Aussage den passenden Beteiligten zu (Nummer eintragen):
 
-1. das SPS-Programm
-2. der TwinCAT Database Server
-3. der SQL Server
-4. der Configurator
+1. Das SPS-Programm
+2. Der TwinCAT Database Server
+3. Der SQL Server
+4. Der Configurator
+
+Ordne jedem Satzanfang die passende Fortsetzung zu:
 
 - [[3]] speichert die Tabellen und prüft Login und Rechte
 - [[1]] kennt nur die Datenbank-ID, aber weder Server noch Passwort
@@ -108,25 +145,6 @@ Ordnet jeder Aussage den passenden Beteiligten zu (Nummer eintragen):
 ---
 Das Passwort liegt nur in der Konfiguration des Database Server auf dem IPC, nicht im SPS-Programm.
 </quiz>
-
-Und noch eine Frage: In SSMS habt ihr als Server die IP-Adresse des
-IPC eingetragen, im Configurator `localhost`. Warum?
-
-??? note "Musterlösung anzeigen"
-    SSMS läuft auf eurem Laptop und muss den IPC über das Netzwerk
-    erreichen, dafür braucht es dessen Adresse. Der Database Server
-    läuft dagegen auf dem IPC selbst, also auf demselben Rechner wie der
-    SQL Server. Für ihn ist der Server `localhost`. Das hat noch einen
-    Vorteil: Ändert sich die IP-Adresse des IPC, funktioniert die
-    Konfiguration weiter.
-
-    Der Weg eines Auftrags:
-
-    ```mermaid
-    graph LR
-    SPS["SPS-Programm<br/>(kennt nur die Datenbank-ID)"] -- "ADS" --> DBS["TwinCAT Database Server<br/>(Konfiguration mit Login)"]
-    DBS -- "SQL" --> SQL["SQL Server<br/>(Datenbank Demonstrator)"]
-    ```
 
 ---
 
@@ -153,8 +171,8 @@ sequenceDiagram
     Note over SPS: Connect() = FALSE
     SPS->>DBS: Zyklus 2: Connect() fragt nach
     Note over SPS: Connect() = FALSE
-    DBS-->>SPS: Antwort ist da
     SPS->>DBS: Zyklus 3: Connect() fragt nach
+    DBS-->>SPS: Antwort ist da
     Note over SPS: Connect() = TRUE, bError auswerten
 ```
 
@@ -166,33 +184,6 @@ Schritt zum Verbinden sieht so aus:
 ```pascal
 --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-auszuege.st:a32-verbinden"
 ```
-
-✏️ **In der Gruppe – Zyklus für Zyklus:** Schalter 5 (`bVerbinden`)
-wird in Zyklus 1 eingeschaltet. `Connect` liefert in den Zyklen 2 und 3
-`FALSE` und in Zyklus 4 `TRUE` ohne Fehler. Welchen Wert hat `nSchritt`
-jeweils am Ende des Zyklus, und was zeigt LED 5? Die Regeln für die LED
-stehen am Ende des Codes unten: aus bei Schritt 0, an bei Schritt 20,
-schnelles Blinken bei 90 und 99, sonst langsames Blinken.
-
-| Zyklus | Was passiert? | `nSchritt` am Ende | LED 5 |
-|---|---|---|---|
-| 0 | Schalter 5 aus | 0 | |
-| 1 | Schalter 5 wird eingeschaltet | | |
-| 2 | `Connect` = `FALSE` | | |
-| 3 | `Connect` = `FALSE` | | |
-| 4 | `Connect` = `TRUE`, `bError` = `FALSE` | | |
-
-??? note "Musterlösung anzeigen"
-    | Zyklus | Was passiert? | `nSchritt` am Ende | LED 5 |
-    |---|---|---|---|
-    | 0 | Schalter 5 aus | 0 | aus |
-    | 1 | Schritt 0 erkennt `bVerbinden`, Meldung „Verbindung wird aufgebaut“ | 10 | blinkt langsam |
-    | 2 | Schritt 10 ruft `Connect` zum ersten Mal auf, der Auftrag startet | 10 | blinkt langsam |
-    | 3 | Schritt 10 fragt nach, noch keine Antwort | 10 | blinkt langsam |
-    | 4 | Antwort da, kein Fehler: Meldung „Verbunden“ | 20 | an |
-
-    Die SPS läuft in jedem dieser Zyklen ganz normal weiter. Der Prozess
-    merkt vom Verbindungsaufbau nichts.
 
 **Code einfügen.**
 
@@ -227,6 +218,34 @@ schnelles Blinken bei 90 und 99, sonst langsames Blinken.
     ```pascal
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-3-2.st:MAIN-impl"
     ```
+
+✏️ **In der Gruppe – Zyklus für Zyklus:** Schalter 5 (`bVerbinden`)
+wird in Zyklus 1 eingeschaltet. `Connect` liefert in den Zyklen 2 und 3
+`FALSE` und in Zyklus 4 `TRUE` ohne Fehler. Welchen Wert hat `nSchritt`
+jeweils am Ende des Zyklus, und was zeigt LED 5? Die Regeln für die LED
+stehen am Ende der Implementierung von `FB_Datenbank`, die ihr gerade
+eingefügt habt: aus bei Schritt 0, an bei Schritt 20,
+schnelles Blinken bei 90 und 99, sonst langsames Blinken.
+
+| Zyklus | Was passiert? | `nSchritt` am Ende | LED 5 |
+|---|---|---|---|
+| 0 | Schalter 5 aus | 0 | |
+| 1 | Schalter 5 wird eingeschaltet | | |
+| 2 | `Connect` = `FALSE` | | |
+| 3 | `Connect` = `FALSE` | | |
+| 4 | `Connect` = `TRUE`, `bError` = `FALSE` | | |
+
+??? note "Musterlösung anzeigen"
+    | Zyklus | Was passiert? | `nSchritt` am Ende | LED 5 |
+    |---|---|---|---|
+    | 0 | Schalter 5 aus | 0 | aus |
+    | 1 | Schritt 0 erkennt `bVerbinden`, Meldung „Verbindung wird aufgebaut“ | 10 | blinkt langsam |
+    | 2 | Schritt 10 ruft `Connect` zum ersten Mal auf, der Auftrag startet | 10 | blinkt langsam |
+    | 3 | Schritt 10 fragt nach, noch keine Antwort | 10 | blinkt langsam |
+    | 4 | Antwort da, kein Fehler: Meldung „Verbunden“ | 20 | an |
+
+    Die SPS läuft in jedem dieser Zyklen ganz normal weiter. Der Prozess
+    merkt vom Verbindungsaufbau nichts.
 
 **Testen.** Übersetzen, aktivieren, einloggen, starten. Schaltet
 Schalter 5 ein und aus und beobachtet LED 5 und online
