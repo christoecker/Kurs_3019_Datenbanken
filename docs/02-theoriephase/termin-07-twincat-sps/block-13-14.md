@@ -189,7 +189,7 @@ sind in der Reihenfolge sortiert, in der ihr sie heute umsetzt.
 | A6 | Die Anlage kann nur über eine festgelegte Schnittstelle schreiben und hat nur die Rechte, die sie dafür braucht. | 6.1, 6.2 | [Teil 4](block-13-14-teil-4.md) |
 | A7 | Kein Teil wird gefertigt, ohne dass sein Datensatz gespeichert werden kann. | 7 | [Teil 5](block-13-14-teil-5.md) |
 | A8 | Die Einstellungen der Anlage kommen als Parametersätze aus der Datenbank, sind an der Anlage wählbar und für jeden Durchlauf nachvollziehbar. | 8 | [Teil 5](block-13-14-teil-5.md) |
-| A9 | Bei einem Ausfall der Verbindung gehen keine Daten verloren. | nur Diskussion | [Teil 5](block-13-14-teil-5.md) |
+| A9 | Bei einem Ausfall der Verbindung gehen keine Daten verloren. | heute nicht umgesetzt | – |
 
 ✏️ **In der Gruppe:** Markiert für jede Anforderung, wo sie vor allem
 umgesetzt werden muss: in der **SPS**, in der **Datenbank** oder in

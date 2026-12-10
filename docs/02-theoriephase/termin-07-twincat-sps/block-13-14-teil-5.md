@@ -4,10 +4,10 @@ termin: 7
 block_id: "13-14"
 datum: "2026-12-15"
 kurztitel: "SPS trifft Datenbank – Teil 5"
-thema: "Verriegelung der Anlage über den Verbindungszustand, Pufferung bei Verbindungsausfall (Diskussion), Prozessparameter aus der Datenbank"
+thema: "Verriegelung der Anlage über den Verbindungszustand, Verbindungsausfall als Momentaufnahme, Prozessparameter aus der Datenbank"
 lernziele:
   - "Ihr könnt erklären, wie der Zustand der Datenbankverbindung den Ablauf auf der SPS beeinflusst, und abwägen zwischen Verfügbarkeit der Anlage und Vollständigkeit der Daten."
-  - "Ihr könnt erklären, warum der Zustand „verbunden“ nur eine Momentaufnahme ist, und Wege beschreiben, Daten bei einem Verbindungsausfall nicht zu verlieren."
+  - "Ihr könnt erklären, warum der Zustand „verbunden“ nur eine Momentaufnahme ist."
   - "Ihr könnt erklären, wie die SPS Parametersätze aus der Datenbank liest und warum sie einen neuen Satz erst beim nächsten Durchlauf übernimmt."
 fallstudie: "Demonstrator Wiegen-Fördern-Heizen am Rack (eigenes MEA-Szenario)"
 ki_einsatz: keine_pflicht
@@ -20,7 +20,7 @@ publish_date: 2026-12-15
 [← Zurück zu Teil 4](block-13-14-teil-4.md){ .md-button }
 [Zur Übersicht →](block-13-14.md){ .md-button .md-button--primary }
 
-## Anforderungen A7 bis A9 { .modus-miniprojekt }
+## Anforderungen A7 und A8 { .modus-miniprojekt }
 
 ### Worum geht es?
 
@@ -28,16 +28,15 @@ Bisher läuft die Anlage unabhängig von der Datenbank: Sie fertigt, und
 die Datenbank speichert, wenn sie kann. Jetzt wird die Kopplung enger.
 Zuerst bestimmt der Zustand der Verbindung, ob die Anlage überhaupt
 fertigen darf. Dann bestimmen Daten aus der Datenbank, **wie** sie
-fertigt. Dazwischen diskutiert ihr, was bei einem Ausfall der Verbindung
-mit den Daten passieren sollte.
+fertigt. Dazwischen seht ihr, was bei einem Ausfall der Verbindung mit den
+Daten passiert.
 
 !!! abstract "Lernziele"
     - Ihr könnt erklären, wie der Zustand der Datenbankverbindung den
       Ablauf auf der SPS beeinflusst, und abwägen zwischen
       Verfügbarkeit der Anlage und Vollständigkeit der Daten.
     - Ihr könnt erklären, warum der Zustand „verbunden“ nur eine
-      Momentaufnahme ist, und Wege beschreiben, Daten bei einem
-      Verbindungsausfall nicht zu verlieren.
+      Momentaufnahme ist.
     - Ihr könnt erklären, wie die SPS Parametersätze aus der Datenbank
       liest und warum sie einen neuen Satz erst beim nächsten Durchlauf
       übernimmt.
@@ -125,12 +124,30 @@ Probiert es aus. Schaltet dann online `GVL_Param.bDbPflicht` auf
 `FALSE` und wiederholt den Versuch. Setzt den Wert danach wieder auf
 `TRUE`.
 
-✏️ **In der Gruppe – „verbunden“ ist eine Momentaufnahme (wenn die Zeit reicht):** Meldet euch
-per Remotedesktop am IPC an und beendet in der Dienste-Verwaltung
-(`services.msc`) den Dienst **SQL Server (MSSQLSERVER)**. Die Verbindung
-ist eingeschaltet. Fahrt einen Durchlauf und beobachtet LED 5 vor dem
-Start und nach dem Ende des Durchlaufs. Startet den Dienst danach wieder
-und quittiert mit Schalter 5 aus und wieder ein.
+✏️ **In der Gruppe – „verbunden“ ist eine Momentaufnahme (wenn die Zeit reicht):** Die Verbindung
+ist eingeschaltet, LED 5 leuchtet.
+
+1. Meldet euch per Remotedesktop am IPC an und öffnet dort eine
+   PowerShell **als Administrator** (Rechtsklick auf das Startmenü →
+   *Terminal (Administrator)* bzw. *Windows PowerShell (Administrator)*).
+2. Beendet den Dienst des SQL Server:
+
+    ```powershell
+    Stop-Service -Name MSSQLSERVER -Force
+    ```
+
+3. Fahrt einen Durchlauf und beobachtet LED 5 vor dem Start und nach
+   dem Ende des Durchlaufs.
+4. Startet den Dienst wieder:
+
+    ```powershell
+    Start-Service -Name MSSQLSERVER
+    ```
+
+5. Quittiert mit Schalter 5 aus und wieder ein.
+
+Mit `Get-Service -Name MSSQLSERVER` seht ihr jederzeit, ob der Dienst
+läuft (`Running`) oder beendet ist (`Stopped`).
 
 ??? note "Musterlösung anzeigen"
     LED 5 leuchtet weiter, nachdem der Dienst beendet ist, und der
@@ -162,6 +179,7 @@ je ein Beispiel.
     deshalb liegt er in der SPS: Fällt die Datenbank aus, ließe sich ein
     Schalter in der Datenbank gar nicht mehr lesen.
 
+<!--
 ??? question "Diskussion zu A9: Was wäre, wenn die SPS puffert?"
     Anforderung A9 setzt ihr heute nicht um, ihr diskutiert sie nur.
     Die Idee: Die SPS verwirft einen Durchlauf nicht, sondern legt ihn
@@ -204,7 +222,7 @@ je ein Beispiel.
     ein Edge-Gerät mit eigener kleiner Datenbank oder ein Nachrichten-
     dienst, der Daten zwischenspeichert, bis der Empfänger wieder da
     ist.
-
+-->
 ---
 
 ### 8 Parametersätze aus der Datenbank <span class="zeitangabe">ca. 15 Min.</span> { data-toc-label="8 Parametersätze aus der Datenbank" }
