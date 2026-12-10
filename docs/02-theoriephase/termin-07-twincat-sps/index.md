@@ -3,10 +3,10 @@ typ: theoriephase-termin-uebersicht
 termin: 7
 datum: "2026-12-15"
 thema_termin: "SPS trifft Datenbank: Prozessdaten aus TwinCAT 3 in SQL Server speichern"
-workload_minuten: 45
+workload_minuten: 60
 lernziele:
   - "Ihr habt in eurer 3er-Gruppe einen Entwicklungsrechner vorbereitet, auf dem TwinCAT 3 mit Remote Manager für Build 4022 und TF6420 (TwinCAT Database Server) installiert sind."
-  - "Ihr könnt in einem neuen TwinCAT-Projekt die Bibliothek Tc3_Database einbinden und das Projekt fehlerfrei übersetzen."
+  - "Ihr habt mit der 32-Bit-Version von TwinCAT für Build 4022 das Projekt für den Termin angelegt, den Start-Stand importiert, die Bibliothek Tc3_Database eingebunden und das Projekt fehlerfrei übersetzt."
 bearbeitungsstatus: entworfen
 publish_date: 2026-12-01
 ---
@@ -22,15 +22,18 @@ gegebenenfalls ein Fehlercode. Die SPS schreibt diese Daten über den
 TwinCAT Database Server (TF6420) in eine SQL-Server-Datenbank und liest
 auch Daten von dort zurück. Ihr arbeitet in 3er-Gruppen an je einem Rack.
 
-Das TwinCAT-Projekt bekommt ihr fertig gestellt, ihr müsst also keinen
-Code selbst schreiben. Ihr baut die neuen Code-Teile von der Kurswebseite
+Den Code des TwinCAT-Projekts bekommt ihr fertig gestellt, ihr müsst also
+keinen Code selbst schreiben. Ihr baut die neuen Code-Teile von der Kurswebseite
 an der richtigen Stelle ein, versteht sie, testet sie am Rack und prüft
 in SSMS, was tatsächlich in der Datenbank ankommt. Dabei begegnen euch
 viele Themen aus den letzten Terminen wieder: ein Datenmodell für
 Anlagendaten, ein technischer Datenbanknutzer mit minimalen Rechten
 (Termin 4) und Prozeduren (Termin 4).
 
-> Zeitbedarf zur Vorbereitung: ca. 45 Minuten.
+Ablauf im Termin: [SPS trifft Datenbank](block-13-14.md). Von dort geht es
+in fünf Teilen Schritt für Schritt durch die Kopplung von SPS und Datenbank.
+
+> Zeitbedarf zur Vorbereitung: ca. 60 Minuten.
 
 ## Vorbereitung
 
@@ -41,7 +44,9 @@ eurer Gruppe vorbereitet sein. Die Zeit am Rack ist knapp, und eine
 Installation während des Termins kostet schnell eine halbe Stunde. Mit
 den Racks habt ihr bereits im Modul „Industrielle Steuerungstechnik“ gearbeitet, die Verbindung über
 Ethernet-Kabel und Remote Manager kennt ihr also. Neu ist nur der
-TwinCAT Database Server. SSMS habt ihr bereits installiert, ihr braucht
+TwinCAT Database Server. Außerdem legt ihr das TwinCAT-Projekt für den
+Termin schon vorab an, damit im Termin nur noch die Klemmen gescannt
+und verknüpft werden müssen. SSMS habt ihr bereits installiert, ihr braucht
 es im Termin, um euch mit dem SQL Server auf dem Rack-IPC zu verbinden.
 
 ### Zu bearbeiten: Entwicklungsrechner der Gruppe vorbereiten
@@ -69,19 +74,46 @@ Eine Lizenz braucht ihr auf eurem Rechner nicht. Der Database Server
 läuft im Termin auf dem IPC des Racks, die Lizenz dort ist schon
 vorbereitet.
 
-**4. Kurz testen.** Legt in TwinCAT ein neues, leeres SPS-Projekt an und
-fügt im Bibliotheksverwalter (References → Add library) die Bibliothek
-`Tc3_Database` hinzu. Übersetzt das Projekt (Build). Wenn die Bibliothek
-gefunden wird und keine Fehler erscheinen, seid ihr startklar. Das
-Testprojekt könnt ihr danach löschen.
+**4. Projekt für den Termin anlegen.** Dieses Projekt verwendet ihr im
+ganzen Termin. Den Code bringt es schon mit, nur die Verknüpfung mit
+den Klemmen des Racks fehlt noch.
+
+!!! warning "Unbedingt die 32-Bit-Version von TwinCAT verwenden"
+    TwinCAT 3 installiert zwei Varianten der Entwicklungsumgebung: eine
+    32-Bit- und eine 64-Bit-Version. Startet für dieses Projekt die
+    **32-Bit-Version** (*TwinCAT XAE Shell*, **nicht** *TwinCAT XAE
+    Shell 64 Bit*). Die 64-Bit-Version unterstützt Build 4022 nicht, mit
+    dem die IPCs der Racks laufen. Ein dort angelegtes Projekt lässt
+    sich nicht auf das Rack laden.
+
+1. Startet die 32-Bit-Version von TwinCAT und legt über **Datei → Neu →
+   Projekt** ein neues **TwinCAT XAE Project** an.
+2. Wählt in der Symbolleiste im **Remote Manager** die Version
+   **4022**.
+3. Rechtsklick auf **SPS** → **Neues Element hinzufügen …** →
+   **Standard PLC Project**. Nennt es genau **`Prozesssteuerung`**,
+   denn auf diesen Namen beziehen sich alle Anleitungen im Termin.
+4. Ladet den Start-Stand herunter:
+   [⬇ Start-Stand als PLCopen-XML](PLCopen_XML/stand-00-start.xml)
+5. Rechtsklick auf das SPS-Projekt `Prozesssteuerung` →
+   **PLCopenXML importieren …**, die Datei wählen, im folgenden Dialog
+   alle Objekte markieren und vorhandene Objekte (zum Beispiel `MAIN`)
+   **überschreiben** lassen.
+6. Fügt im Bibliotheksverwalter (References → Add library) die
+   Bibliothek `Tc3_Database` hinzu. Ihr braucht sie erst später im
+   Termin, so seht ihr aber schon jetzt, ob TF6420 richtig installiert
+   ist.
+7. Übersetzt das Projekt (**Erstellen → Projektmappe erstellen**). Es
+   muss ohne Fehler durchlaufen.
+8. Speichert das Projekt und bringt es auf dem Rechner zum Termin mit.
 
 !!! info "Was ihr zum Termin mitbringt"
     - den vorbereiteten Entwicklungsrechner mit Netzteil und
       Netzwerkadapter (falls euer Rechner keine Ethernet-Buchse hat)
     - SSMS auf mindestens einem Rechner der Gruppe
+    - das in Schritt 4 angelegte TwinCAT-Projekt
 
-    Das TwinCAT-Projekt und die Zugangsdaten zur Datenbank auf dem Rack
-    bekommt ihr im Termin.
+    Die Zugangsdaten zur Datenbank auf dem Rack bekommt ihr im Termin.
 
 ### Zur Auffrischung
 

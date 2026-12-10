@@ -28,7 +28,8 @@ hooks:
 
 plugins:
   - search
-  - mkdocs_quiz
+  - mkdocs_quiz:
+      show_progress: false
 
 markdown_extensions:
   - admonition
@@ -60,9 +61,15 @@ exclude_docs: |
   02-theoriephase/termin-07-twincat-sps/*
   !02-theoriephase/termin-07-twincat-sps/index.md
   !02-theoriephase/termin-07-twincat-sps/block-*.md
+  !02-theoriephase/termin-07-twincat-sps/code/
+  !02-theoriephase/termin-07-twincat-sps/PLCopen_XML/
+
+# Unterseiten von Termin 7: nur über die Startseite erreichbar, nicht in der Nav
+not_in_nav: |
+  02-theoriephase/termin-07-twincat-sps/block-13-14-teil-*.md
 
 extra_css:
-  - stylesheets/extra.css?v=20261022b
+  - stylesheets/extra.css?v=20261210a
 
 nav:
   - Start: index.md
@@ -97,6 +104,7 @@ nav:
           - "SQLite im C-Programm": 02-theoriephase/termin-06-sqlite/block-12.md
       - "Termin 7":
           - 02-theoriephase/termin-07-twincat-sps/index.md
+          - "SPS trifft Datenbank": 02-theoriephase/termin-07-twincat-sps/block-13-14.md
   - Praxisphase:
       - "Woche 1": 01-praxisphase/woche-01/woche-01.md
       - "Woche 2": 01-praxisphase/woche-02/woche-02.md

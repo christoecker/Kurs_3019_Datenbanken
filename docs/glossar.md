@@ -31,6 +31,9 @@ Fremdschlüsseln macht ihn eindeutig identifizierbar.
 Dokumentieren, welche Daten gespeichert werden müssen und wer wie darauf
 zugreifen soll.
 
+**Asynchrone Kommunikation**
+: Ein Auftrag wird nur angestoßen, das Ergebnis kommt später. Eine SPS ruft die Methoden des TwinCAT Database Server in jedem Zyklus erneut auf, bis die Antwort da ist, statt im Zyklus zu warten. Eine Schrittkette merkt sich dabei, welcher Auftrag gerade läuft.
+
 **Attribut**
 : Eigenschaft eines Entity-Typs oder Beziehungstyps, die für jedes
 Entity bzw. jede Beziehung einen konkreten Wert annehmen kann (z. B.
@@ -49,6 +52,9 @@ Bezeichnung, Datum).
 
 **Benutzer (Datenbank-Benutzer)**
 : Ein Konto innerhalb einer Datenbank, das mit einem Login des Servers verknüpft ist. Erst als Benutzer kann man in der Datenbank Rechte besitzen, direkt oder über Rollen.
+
+**Besitzverkettung (Ownership Chaining)**
+: Gehören eine Prozedur und die Tabellen, die sie verwendet, demselben Besitzer, prüft SQL Server beim Ausführen nur das Recht auf die Prozedur. Ein Nutzer mit `EXECUTE` kann so über die Prozedur schreiben, ohne selbst Rechte auf die Tabellen zu haben.
 
 **Beziehungsattribut**
 : Ein Attribut, das nicht zu einem Entity-Typ, sondern zu einem
@@ -320,6 +326,9 @@ einen bestimmten Datensatz keinen Wert hat.
 **Platzhalter (Wildcard)**
 : Zeichen in einem `LIKE`-Muster, das für unbekannte Zeichen steht: `_` für genau ein beliebiges Zeichen, `%` für beliebig viele (auch null) Zeichen.
 
+**PLCopen XML**
+: Herstellerübergreifendes Austauschformat für SPS-Programme. In TwinCAT lassen sich damit Bausteine, Strukturen und Variablenlisten exportieren und in ein anderes Projekt importieren.
+
 **PRAGMA**
 : Ein SQLite-Befehl, der Einstellungen der Datenbankverbindung abfragt oder ändert, z. B. `PRAGMA foreign_keys = ON;`. Die Einstellung gilt nur für die aktuelle Verbindung und muss nach jedem Öffnen neu gesetzt werden.
 
@@ -333,6 +342,9 @@ wird in der Notation mit PK gekennzeichnet.
 
 **Pseudotabellen `inserted` und `deleted`**
 : Zwei Tabellen, die SQL Server einem Trigger zur Verfügung stellt. `inserted` enthält die neuen Zustände der betroffenen Zeilen, `deleted` die alten. Bei `UPDATE` sind beide gefüllt, bei `INSERT` nur `inserted`, bei `DELETE` nur `deleted`.
+
+**Pufferung**
+: Zwischenspeichern von Daten, die gerade nicht an ihr Ziel gelangen, etwa bei einem Ausfall der Datenbankverbindung. Die Daten werden nachgeliefert, sobald das Ziel wieder erreichbar ist. Eine eindeutige Nummer je Datensatz verhindert dabei Duplikate.
 
 **Punkt-Befehl (SQLite-Konsole)**
 : Ein Befehl der Konsole `sqlite3`, der mit einem Punkt beginnt und kein Semikolon braucht, z. B. `.tables`, `.schema` oder `.quit`. Er gehört zur Konsole und ist kein SQL; ein Programm kann ihn nicht verwenden.
@@ -460,6 +472,9 @@ sind, unabhängig von eigenen Anwendungsdatenbanken.
 **Testfall**
 : Eine kleine, wiederholbare Prüfung: Sie bereitet etwas vor, führt eine Aktion aus und vergleicht das Ergebnis mit der Erwartung (bestanden oder fehlgeschlagen). Gute Testfälle prüfen auch Fehlerfälle, also dass etwas abgelehnt wird.
 
+**Transaktion**
+: Folge von Anweisungen, die als Einheit behandelt wird: Entweder werden alle Änderungen wirksam (`COMMIT`) oder keine (`ROLLBACK`). In SQL Server beginnt sie mit `BEGIN TRANSACTION`; mit `SET XACT_ABORT ON` wird sie bei jedem Fehler automatisch komplett zurückgerollt.
+
 **Trigger**
 : Ein Programm in der Datenbank, das automatisch ausgeführt wird, wenn sich Daten einer Tabelle durch `INSERT`, `UPDATE` oder `DELETE` ändern. In SQL Server läuft er einmal pro Anweisung für alle betroffenen Zeilen und kennt `AFTER` und `INSTEAD OF`. In SQLite läuft ein Trigger dagegen einmal pro betroffener Zeile und liest alte und neue Werte aus `OLD` und `NEW`.
 
@@ -488,6 +503,9 @@ Attribute enthalten.
 
 **Verbund (Join)**
 : Das Zusammenführen von Zeilen aus mehreren Tabellen anhand einer Verknüpfungsbedingung, meist Fremdschlüssel = Primärschlüssel. In SQL entweder mit mehreren Tabellen im `FROM`-Teil und der Bedingung im `WHERE`, oder mit `INNER JOIN … ON`.
+
+**Verriegelung**
+: Bedingung in der Steuerung, die einen Ablauf nur zulässt, wenn eine Voraussetzung erfüllt ist. Beispiel: Ein neuer Durchlauf startet nur, wenn die Datenbankverbindung steht.
 
 ## W
 

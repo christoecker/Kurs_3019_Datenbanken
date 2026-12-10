@@ -229,3 +229,20 @@
 .md-typeset ol:has(> li.buchstaben) > li::marker {
   content: "(" counter(list-item, lower-alpha) ") ";
 }
+
+/* Zurück/Weiter-Buttons (Termin 7): klein, Zurück links, Weiter rechts.
+   Beide Links stehen in einem gemeinsamen Absatz. */
+.md-typeset p:has(> .md-button) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.md-typeset p:has(> .md-button) .md-button {
+  font-size: 0.65rem;
+  padding: 0.3em 1em;
+  margin: 0;
+}
+.md-typeset p:has(> .md-button) .md-button--primary {
+  margin-left: auto;
+}
