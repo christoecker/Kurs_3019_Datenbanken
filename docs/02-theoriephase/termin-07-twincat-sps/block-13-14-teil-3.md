@@ -42,12 +42,14 @@ Ergebnisstruktur und Schreiben mit selbst zusammengesetztem SQL-Text.
     - Ihr könnt den Speicherbedarf einer Messdatenerfassung grob
       abschätzen.
 
+<!-- Rettungsstand vorerst gestrichen
 !!! tip "Rettungsstand für Teil 3"
     SPS-Code nach Teil 2 (Verbindung steht):
-    <!-- TODO: Link auf code/aufg-12-stand-teil-3.xml ergänzen, sobald der PLCopen-Export vorliegt -->
+    TODO: Link auf code/aufg-12-stand-teil-3.xml ergänzen, sobald der PLCopen-Export vorliegt
     *Download folgt.* Nötige Bibliothek: `Tc3_Database`. In der
     Datenbank: Skripte 01 bis 04 aus Teil 1, im Configurator die
     Einstellungen aus Schritt 3.1.
+-->
 
 ---
 
@@ -76,11 +78,50 @@ Das kennt ihr schon aus dem Query Editor in Schritt 3.1.
 --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-1.st:ST_MaxNr-dekl"
 ```
 
-Zum Lesen braucht es zwei weitere Bausteine: `FB_SQLCommandEvt` schickt
-einen SQL-Text, `FB_SQLResultEvt` holt das Ergebnis ab.
+Die Bausteine des Database Server sind Funktionsbausteine mit
+**Methoden**. Eine Methode ruft ihr wie eine Funktion auf, mit dem Namen
+der Instanz davor, zum Beispiel `fbSqlDatenbank.Connect(...)`. Für das
+Lesen braucht `FB_Datenbank` drei Instanzen:
 
-✏️ **In der Gruppe – Reihenfolge ordnen:** Bringt die Schritte, mit
-denen die SPS die höchste Nummer liest, in die richtige Reihenfolge.
+```pascal
+--8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-auszuege.st:a41-dekl"
+```
+
+| Instanz | Typ | Aufgabe |
+|---|---|---|
+| `fbSqlDatenbank` | `FB_SQLDatabaseEvt` | baut die Verbindung zur Datenbank-ID auf und koppelt Befehle an sie |
+| `fbSqlBefehl` | `FB_SQLCommandEvt` | schickt einen SQL-Text an die Datenbank |
+| `fbSqlErgebnis` | `FB_SQLResultEvt` | holt Zeilen eines Abfrageergebnisses ab |
+
+So arbeiten sie zusammen, wenn die SPS die höchste Nummer liest. Jeder
+Aufruf ist asynchron wie `Connect` in Teil 2: Die SPS ruft die Methode
+in jedem Zyklus erneut auf, bis sie `TRUE` liefert.
+
+```mermaid
+sequenceDiagram
+    participant SK as Schrittkette in FB_Datenbank
+    participant DB as fbSqlDatenbank
+    participant BF as fbSqlBefehl
+    participant ER as fbSqlErgebnis
+    participant DS as Database Server
+    SK->>DB: Schritt 10: Connect(Datenbank-ID)
+    DB->>DS: Verbindung aufbauen
+    DS-->>DB: verbunden
+    SK->>DB: Schritt 11: CreateCmd(fbSqlBefehl)
+    Note over DB,BF: fbSqlBefehl nutzt ab jetzt diese Verbindung
+    SK->>BF: Schritt 12: ExecuteDataReturn(SELECT ..., fbSqlErgebnis)
+    BF->>DS: SELECT ausführen
+    DS-->>BF: Ergebnis liegt bereit
+    SK->>ER: Schritt 13: Read(..., stMaxNr)
+    ER->>DS: erste Zeile holen
+    DS-->>ER: Zeile
+    ER-->>SK: Werte stehen in stMaxNr
+    Note over SK: nLetzteNr := stMaxNr.nMaxNr
+```
+
+✏️ **In der Gruppe – Reihenfolge ordnen:** Zur Wiederholung: Bringt die
+Schritte, mit denen die SPS die höchste Nummer liest, in die richtige
+Reihenfolge, ohne nach oben zu schauen.
 
 <quiz>
 In welcher Reihenfolge laufen die Schritte ab? Tragt die Position (1 bis 5) ein.
@@ -95,7 +136,7 @@ In welcher Reihenfolge laufen die Schritte ab? Tragt die Position (1 bis 5) ein.
 Jeder dieser Aufrufe ist asynchron und braucht deshalb einen eigenen Schritt in der Schrittkette.
 </quiz>
 
-So sieht das in der Schrittkette aus:
+So sehen die Schritte 11 bis 13 in der Schrittkette aus:
 
 ```pascal
 --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-auszuege.st:a41-lesen"
@@ -152,13 +193,13 @@ in SSMS aus.
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="2-3 8-10 13-16 19-25 27-28"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-1.st:FB_Datenbank-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="1-3 15 18-20 22-30 32-41 43-50 64 72-84 86-89 94 99-101"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-1.st:FB_Datenbank-impl"
     ```
 
@@ -171,13 +212,23 @@ in SSMS aus.
 
 👥 **Gemeinsam:** Jetzt schreibt die SPS. Für jeden beendeten Durchlauf
 setzt sie ein INSERT für die Tabelle `DURCHLAUF` zusammen und schickt es
-mit `Execute`. Dafür braucht der Durchlauf noch zwei Zeitstempel. Die
+mit `Execute`. Diese eine Zeile nennen wir die **Kopfzeile** des
+Durchlaufs: Sie enthält alles, was den Durchlauf als Ganzes
+dokumentiert, also seine laufende Nummer, Start und Ende und
+gegebenenfalls den Fehlercode. Die Messwerte (Gewicht, Transportzeiten,
+Heizvorgang, Temperaturverlauf) kommen in 4.3 als weitere Zeilen in
+eigenen Tabellen dazu. Jede davon verweist über `durchlauf_id` auf die
+Kopfzeile. Dafür braucht der Durchlauf noch zwei Zeitstempel. Die
 SPS setzt sie selbst, nicht die Datenbank: Die Datenbank erfährt erst
 nach dem Durchlauf davon, gemessen wird aber vorher.
+
+So wird der Startzeitpunkt gesetzt:
 
 ```pascal
 --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-auszuege.st:a42-zeitstempel-start"
 ```
+
+Und so der Endzeitpunkt:
 
 ```pascal
 --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-auszuege.st:a42-zeitstempel-ende"
@@ -245,7 +296,7 @@ abgebrochen ist. Die Zeitstempel kürzt ihr mit `'<start>'` und
 
 ??? example "Zum Einfügen: `ST_Durchlauf` (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="7-9"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-2.st:ST_Durchlauf-dekl"
     ```
 
@@ -263,25 +314,25 @@ abgebrochen ist. Die Zeitstempel kürzt ihr mit `'<start>'` und
 
 ??? example "Zum Einfügen: `FB_Prozess` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="56 172"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-2.st:FB_Prozess-impl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="4-5 11-12 21-22 29 34-36"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-2.st:FB_Datenbank-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="2-12 14-15 68 72-88 90-102 144 146 150"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-2.st:FB_Datenbank-impl"
     ```
 
 ??? example "Zum Einfügen: `MAIN` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="17-18 20-23"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-2.st:MAIN-impl"
     ```
 
@@ -386,19 +437,19 @@ Welchen SQL-Text erzeugt die Schleife für die drei Werte?
 
 ??? example "Zum Einfügen: `GVL_Param` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="13"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-3.st:GVL_Param-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="4-6 39-42"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-3.st:FB_Datenbank-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="74-78 80 84"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-4-3.st:FB_Datenbank-impl"
     ```
 
@@ -455,11 +506,6 @@ Temperaturwerte und den Verlauf des letzten Heizvorgangs.
     knapp 300 GB im Jahr (100 × 240 000 × ca. 12 KB), nur für Temperaturverläufe. Dann wird die Frage
     wichtig, welche Daten wie lange und in welcher Auflösung aufbewahrt
     werden.
-
-??? note "Für die Neugierigen: Was fehlt noch?"
-    Dieser Stand schickt mehrere INSERTs in einem Text, aber noch ohne
-    Transaktion. Was passiert, wenn das dritte INSERT scheitert? Das
-    probiert ihr in Teil 4 aus.
 
 ---
 

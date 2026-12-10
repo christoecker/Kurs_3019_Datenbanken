@@ -30,6 +30,7 @@ plugins:
   - search
   - mkdocs_quiz:
       show_progress: false
+      disable_after_submit: false
 
 markdown_extensions:
   - admonition

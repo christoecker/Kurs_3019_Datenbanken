@@ -121,7 +121,7 @@ beiden hervorgehobenen Zeilen.
 
 ??? example "Zum Einfügen: `GVL_Param` – Deklaration (alles ersetzen)"
 
-    ```pascal hl_lines="11 12"
+    ```pascal hl_lines="11-12"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-3-2.st:GVL_Param-dekl"
     ```
 
@@ -209,13 +209,13 @@ Schritt zum Verbinden sieht so aus:
 
 ??? example "Zum Einfügen: `MAIN` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="2-3 14"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-3-2.st:MAIN-dekl"
     ```
 
 ??? example "Zum Einfügen: `MAIN` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="17-22"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-3-2.st:MAIN-impl"
     ```
 

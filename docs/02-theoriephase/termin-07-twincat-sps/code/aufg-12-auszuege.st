@@ -13,6 +13,16 @@
 // --8<-- [end:a32-verbinden]
 
 // --8<-- [start:a41-lesen]
+11:	// Befehlsbaustein an die Verbindung koppeln
+	IF fbSqlDatenbank.CreateCmd(ADR(fbSqlBefehl)) THEN
+		IF fbSqlDatenbank.bError THEN
+			nFehlerQuelle := 1;
+			nSchritt := 90;
+		ELSE
+			nSchritt := 12;
+		END_IF
+	END_IF
+
 12:	// hoechste bereits vergebene Nummer abfragen
 	sSql := 'SELECT ISNULL(MAX(sps_lfd_nr), 0) AS max_nr FROM V_DURCHLAUF_NR';
 	IF fbSqlBefehl.ExecuteDataReturn(ADR(sSql), SIZEOF(sSql), ADR(fbSqlErgebnis)) THEN
@@ -186,4 +196,15 @@ ELSIF NOT bAuftrag AND (nParametersatzWahl <> stParameter.nParametersatzId) THEN
 	ParameterAbfrageAufbauen();
 	nSchritt := 15;
 // --8<-- [end:a81-wechsel]
+
+// --8<-- [start:a41-dekl]
+VAR
+	fbSqlDatenbank		: FB_SQLDatabaseEvt(sNetID := '', tTimeout := T#5S);
+	fbSqlBefehl			: FB_SQLCommandEvt(sNetID := '', tTimeout := T#5S);
+	fbSqlErgebnis		: FB_SQLResultEvt(sNetID := '', tTimeout := T#5S);
+
+	stMaxNr				: ST_MaxNr;			// Ergebnis der Abfrage nach der hoechsten Nummer
+	sSql				: STRING(255);		// SQL-Text fuer den Database Server
+END_VAR
+// --8<-- [end:a41-dekl]
 

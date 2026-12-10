@@ -237,10 +237,11 @@ und ob es um die **Deklaration** (oberer Teil des Editors) oder die
 ganzen Inhalt: In den Editor klicken, <kbd>Strg</kbd>+<kbd>A</kbd>, dann einfügen.
 Das ist sicherer, als einzelne Zeilen an der richtigen Stelle
 einzubauen. Über das Symbol oben rechts in jedem Codeblock kopiert ihr
-den Code mit einem Klick. Was
-sich gegenüber dem vorherigen Stand geändert hat, zeigt jeweils ein
-kurzer Ausschnitt davor.
+den Code mit einem Klick. Zeilen, die sich gegenüber dem vorherigen
+Stand geändert haben, sind in der Box farbig hervorgehoben. Was sie
+bewirken, erklärt jeweils ein kurzer Ausschnitt davor.
 
+<!-- Rettungsstand vorerst gestrichen
 !!! tip "Nicht mitgekommen? Den Stand eines Teils laden"
     Am Anfang jedes Teils steht ein **Rettungsstand**: der komplette
     SPS-Code, wie er am Ende des vorherigen Teils aussieht, als
@@ -248,9 +249,10 @@ kurzer Ausschnitt davor.
     Abschnitt „Der Demo-Prozess“. Prüft danach zusätzlich im
     Bibliotheksverwalter (References), ob die Bibliotheken eingebunden
     sind, die der Teil nennt.
-
+    .
     Eure Hardware-Konfiguration und die Verknüpfung der Ein- und Ausgänge
     bleiben dabei erhalten. Ersetzt wird nur der Code.
+-->
 
 ---
 

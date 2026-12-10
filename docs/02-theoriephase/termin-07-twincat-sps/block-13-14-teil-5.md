@@ -42,11 +42,13 @@ mit den Daten passieren sollte.
       liest und warum sie einen neuen Satz erst beim nächsten Durchlauf
       übernimmt.
 
+<!-- Rettungsstand vorerst gestrichen
 !!! tip "Rettungsstand für Teil 5"
     SPS-Code nach Teil 4 (Schreiben über die Prozedur):
-    <!-- TODO: Link auf code/aufg-12-stand-teil-5.xml ergänzen, sobald der PLCopen-Export vorliegt -->
+    TODO: Link auf code/aufg-12-stand-teil-5.xml ergänzen, sobald der PLCopen-Export vorliegt
     *Download folgt.* Nötige Bibliotheken: `Tc3_Database`,
     `Tc2_Utilities`. In der Datenbank: Skripte 01 bis 06.
+-->
 
 ---
 
@@ -83,25 +85,25 @@ und Implementierung von `FB_Prozess` und die Implementierung von `MAIN`.
 
 ??? example "Zum Einfügen: `GVL_Param` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="32-35"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-7-1.st:GVL_Param-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Prozess` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="9"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-7-1.st:FB_Prozess-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Prozess` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="54-55 200"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-7-1.st:FB_Prozess-impl"
     ```
 
 ??? example "Zum Einfügen: `MAIN` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="13-14 16"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-7-1.st:MAIN-impl"
     ```
 
@@ -291,31 +293,31 @@ Ihr setzt die Wahl auf eine ID, die es nicht gibt (zum Beispiel 99). Wie erkennt
 
 ??? example "Zum Einfügen: `ST_Durchlauf` (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="10"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:ST_Durchlauf-dekl"
     ```
 
 ??? example "Zum Einfügen: `GVL_Param` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="35-36"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:GVL_Param-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="9-12 24-26 28 49-51 60"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:FB_Datenbank-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="5 74-75 79-88 90-101 103-104 108-110 196"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:FB_Datenbank-impl"
     ```
 
 ??? example "Zum Einfügen: Methode `AufrufAufbauen` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="17-18"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:FB_Datenbank-AufrufAufbauen-impl"
     ```
 
@@ -333,19 +335,19 @@ Ihr setzt die Wahl auf eine ID, die es nicht gibt (zum Beispiel 99). Wie erkennt
 
 ??? example "Zum Einfügen: `FB_Prozess` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="10"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:FB_Prozess-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Prozess` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="58-70"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:FB_Prozess-impl"
     ```
 
 ??? example "Zum Einfügen: `MAIN` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="17 27"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-8-1.st:MAIN-impl"
     ```
 

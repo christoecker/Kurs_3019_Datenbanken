@@ -40,11 +40,13 @@ kann sie auch fast alle Rechte abgeben.
     - Ihr könnt erklären, warum die Anlage nach der Umstellung nur noch
       das Recht `EXECUTE` braucht.
 
+<!-- Rettungsstand vorerst gestrichen
 !!! tip "Rettungsstand für Teil 4"
     SPS-Code nach Teil 3 (alle Messwerte, noch ohne Transaktion):
-    <!-- TODO: Link auf code/aufg-12-stand-teil-4.xml ergänzen, sobald der PLCopen-Export vorliegt -->
+    TODO: Link auf code/aufg-12-stand-teil-4.xml ergänzen, sobald der PLCopen-Export vorliegt
     *Download folgt.* Nötige Bibliotheken: `Tc3_Database`,
     `Tc2_Utilities`. In der Datenbank: Skripte 01 bis 04 aus Teil 1.
+-->
 
 ---
 
@@ -134,19 +136,19 @@ Methode `SqlAufbauen`.
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="84"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-5-1.st:FB_Datenbank-impl"
     ```
 
 ??? example "Zum Einfügen: Methode `SqlAufbauen` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="2"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-5-1.st:FB_Datenbank-SqlAufbauen-dekl"
     ```
 
 ??? example "Zum Einfügen: Methode `SqlAufbauen` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="6-7 87"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-5-1.st:FB_Datenbank-SqlAufbauen-impl"
     ```
 
@@ -250,13 +252,13 @@ Wege und vervollständigt die Tabelle.
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Deklaration (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="2-8 29 31 33-34 36-37 42 47-51"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-6-1.st:FB_Datenbank-dekl"
     ```
 
 ??? example "Zum Einfügen: `FB_Datenbank` – Implementierung (alles ersetzen)"
 
-    ```pascal
+    ```pascal hl_lines="35 45-48 55-64 66 84 88 94 109-112 114 133-135 142-145 155"
     --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-schritt-6-1.st:FB_Datenbank-impl"
     ```
 
