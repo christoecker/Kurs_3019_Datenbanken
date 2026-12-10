@@ -182,13 +182,13 @@ sind in der Reihenfolge sortiert, in der ihr sie heute umsetzt.
 | Nr. | Anforderung | Schritte | Seite |
 |---|---|---|---|
 | A1 | Die Daten eines Durchlaufs werden strukturiert erfasst und in einem passenden Datenmodell abgelegt. | 1.1, 1.2 | [Teil 1](block-13-14-teil-1.md) |
-| A2 | Die Anlage greift mit einem eigenen Zugang auf die Datenbank zu, nicht mit einem Administrator-Zugang. | 2.1 | [Teil 1](block-13-14-teil-1.md) |
+| A2 | Die Anlage greift mit einem eigenen Zugang auf die Datenbank zu, nicht mit einem Administrator-Zugang. | 2 | [Teil 1](block-13-14-teil-1.md) |
 | A3 | Die Verbindung zur Datenbank lässt sich an der Anlage ein- und ausschalten, ihr Zustand ist sichtbar. | 3.1, 3.2 | [Teil 2](block-13-14-teil-2.md) |
 | A4 | Jeder Durchlauf wird mit einer eindeutigen Nummer, Zeitstempeln und allen Messwerten gespeichert. | 4.1, 4.2, 4.3 | [Teil 3](block-13-14-teil-3.md) |
-| A5 | Ein Durchlauf steht entweder vollständig in der Datenbank oder gar nicht. | 5.1 | [Teil 4](block-13-14-teil-4.md) |
+| A5 | Ein Durchlauf steht entweder vollständig in der Datenbank oder gar nicht. | 5 | [Teil 4](block-13-14-teil-4.md) |
 | A6 | Die Anlage kann nur über eine festgelegte Schnittstelle schreiben und hat nur die Rechte, die sie dafür braucht. | 6.1, 6.2 | [Teil 4](block-13-14-teil-4.md) |
-| A7 | Kein Teil wird gefertigt, ohne dass sein Datensatz gespeichert werden kann. | 7.1 | [Teil 5](block-13-14-teil-5.md) |
-| A8 | Die Einstellungen der Anlage kommen als Parametersätze aus der Datenbank, sind an der Anlage wählbar und für jeden Durchlauf nachvollziehbar. | 8.1 | [Teil 5](block-13-14-teil-5.md) |
+| A7 | Kein Teil wird gefertigt, ohne dass sein Datensatz gespeichert werden kann. | 7 | [Teil 5](block-13-14-teil-5.md) |
+| A8 | Die Einstellungen der Anlage kommen als Parametersätze aus der Datenbank, sind an der Anlage wählbar und für jeden Durchlauf nachvollziehbar. | 8 | [Teil 5](block-13-14-teil-5.md) |
 | A9 | Bei einem Ausfall der Verbindung gehen keine Daten verloren. | nur Diskussion | [Teil 5](block-13-14-teil-5.md) |
 
 ✏️ **In der Gruppe:** Markiert für jede Anforderung, wo sie vor allem

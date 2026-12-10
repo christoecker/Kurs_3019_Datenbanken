@@ -50,7 +50,7 @@ kann sie auch fast alle Rechte abgeben.
 
 ---
 
-### 5.1 Ein halber Durchlauf <span class="zeitangabe">ca. 15 Min.</span> { data-toc-label="5.1 Ein halber Durchlauf" }
+### 5 Ein halber Durchlauf <span class="zeitangabe">ca. 15 Min.</span> { data-toc-label="5 Ein halber Durchlauf" }
 
 !!! info "Anforderung A5"
     Ein Durchlauf steht entweder vollständig in der Datenbank oder gar
@@ -182,11 +182,35 @@ Kontrolle:
 Tabellen- und Spaltennamen, welche Zeilen bei welchem Fehler entstehen,
 wie eine Transaktion geht. Eine **gespeicherte Prozedur** dreht das um.
 Die Logik liegt in der Datenbank, die SPS ruft sie nur noch auf und
-übergibt ihre Werte:
+übergibt ihre Werte.
+
+Am Weg dorthin ändert sich für die SPS wenig: Sie setzt weiterhin einen
+Text in `sSql` zusammen und schickt ihn mit `Execute`. In diesem Text
+stehen aber keine INSERT-Anweisungen mehr, sondern nur noch **der
+Aufruf der Prozedur**: `EXEC` und der Name der Prozedur, danach jeder
+Parameter mit Namen und Wert. Diesen Aufruf baut die neue Methode
+`AufrufAufbauen` zusammen. So beginnt sie:
 
 ```pascal
 --8<-- "02-theoriephase/termin-07-twincat-sps/code/aufg-12-auszuege.st:a61-kopf"
 ```
+
+Fertig zusammengesetzt steht in `sSql` zum Beispiel der folgende Text.
+In `sSql` ist er eine einzige Zeile, hier ist er zum Lesen umgebrochen:
+
+```sql
+EXEC dbo.P_DURCHLAUF_SPEICHERN
+    @sps_lfd_nr = 7, @start_filetime = 134418012600000000,
+    @ende_filetime = 134418012740000000, @fehler_code = 0,
+    @gewicht_g = 24.8, @wiegen_ms = 1210, @zufuhr_ms = 3020,
+    @zufuhr_b21_ms = 1480, @heizen_ms = 2400, @starttemperatur_c = 28.7,
+    @abtransport_ms = 1990, @abtastung_ms = 200,
+    @temperaturen = N'[287,291,296]'
+```
+
+Wo ein Schritt nicht stattgefunden hat, etwa nach einem Abbruch,
+übergibt die SPS `-1`. Was daraus in den Tabellen wird, entscheidet die
+Prozedur.
 
 Die Prozedur `P_DURCHLAUF_SPEICHERN` entscheidet selbst, welche Zeilen
 sie anlegt, und arbeitet in einer Transaktion. Den Temperaturverlauf
@@ -210,7 +234,7 @@ und gibt der Rolle `r_sps` das Recht, sie auszuführen.
 SPS-Code kaum. Warum lohnt sich die Prozedur trotzdem? Vergleicht beide
 Wege und vervollständigt die Tabelle.
 
-| Gesichtspunkt | SQL-Text aus der SPS (bis 5.1) | Prozedur (ab 6.1) |
+| Gesichtspunkt | SQL-Text aus der SPS (bis Schritt 5) | Prozedur (ab 6.1) |
 |---|---|---|
 | Was muss die SPS über die Tabellen wissen? | | |
 | Eine Spalte wird umbenannt oder eine Tabelle geteilt. Was muss geändert werden? | | |
@@ -232,6 +256,7 @@ Wege und vervollständigt die Tabelle.
     die Schnittstelle nicht ändert. Und die Anlage kann nur noch genau
     das tun, wofür die Prozedur gebaut ist.
 
+<!--
 ??? info "Warum ein Aufruf als Text?"
     Eigentlich kann `FB_SQLStoredProcedureEvt` Parameter direkt und mit
     Datentyp übergeben. Am Rack scheiterte das aber, sobald ein
@@ -241,6 +266,7 @@ Wege und vervollständigt die Tabelle.
     den Aufruf als Text `EXEC …`, wie bisher die INSERTs. Auch das ist
     ein Stück Praxis: Nicht jede Funktion einer Bibliothek hält, was
     die Dokumentation verspricht.
+-->
 
 **Code einfügen.**
 
@@ -283,7 +309,7 @@ mit Skript 92, dass die Daten wie vorher ankommen.
 ### 6.2 Nur noch EXECUTE <span class="zeitangabe">ca. 5 Min.</span> { data-toc-label="6.2 Nur noch EXECUTE" }
 
 👥 **Gemeinsam:** Die SPS schreibt jetzt nur noch über die Prozeduren.
-Die Rechte aus Schritt 2.1 auf die Tabellen braucht sie nicht mehr. Dass
+Die Rechte aus Schritt 2 auf die Tabellen braucht sie nicht mehr. Dass
 die Prozedur trotzdem in die Tabellen schreiben darf, liegt an der
 **Besitzverkettung**: Prozedur und Tabellen gehören demselben Besitzer
 (`dbo`). Wer die Prozedur ausführen darf, für den prüft SQL Server die

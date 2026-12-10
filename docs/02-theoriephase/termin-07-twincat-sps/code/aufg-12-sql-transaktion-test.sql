@@ -1,5 +1,5 @@
 -- =====================================================================
--- Termin 7 - Schritt 5.1: Was passiert, wenn mitten im Schreiben ein
+-- Termin 7 - Schritt 5: Was passiert, wenn mitten im Schreiben ein
 -- Fehler auftritt? (als sa in SSMS ausfuehren)
 -- =====================================================================
 USE Demonstrator;

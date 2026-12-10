@@ -52,7 +52,7 @@ mit den Daten passieren sollte.
 
 ---
 
-### 7.1 Keine Fertigung ohne Datenbank? <span class="zeitangabe">ca. 12 Min.</span> { data-toc-label="7.1 Keine Fertigung ohne Datenbank?" }
+### 7 Keine Fertigung ohne Datenbank? <span class="zeitangabe">ca. 12 Min.</span> { data-toc-label="7 Keine Fertigung ohne Datenbank?" }
 
 !!! info "Anforderung A7"
     Kein Teil wird gefertigt, ohne dass sein Datensatz gespeichert
@@ -207,7 +207,7 @@ je ein Beispiel.
 
 ---
 
-### 8.1 Parametersätze aus der Datenbank <span class="zeitangabe">ca. 15 Min.</span> { data-toc-label="8.1 Parametersätze aus der Datenbank" }
+### 8 Parametersätze aus der Datenbank <span class="zeitangabe">ca. 15 Min.</span> { data-toc-label="8 Parametersätze aus der Datenbank" }
 
 !!! info "Anforderung A8"
     Die Einstellungen der Anlage kommen als Parametersätze aus der

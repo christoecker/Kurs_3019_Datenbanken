@@ -165,7 +165,7 @@ Stichpunkte genügen.
     | | Eine breite Tabelle | Eine Tabelle je Prozessschritt |
     |---|---|---|
     | **Pro** | einfach zu verstehen; ein INSERT je Durchlauf; Abfragen ohne JOIN | keine Spalten, die bei Abbrüchen leer bleiben; Temperaturverlauf als eigene Zeilen statt 50 Spalten; neue Prozessschritte kommen als neue Tabelle dazu, bestehende bleiben unverändert; Auswertungen je Schritt sind einfach |
-    | **Contra** | viele NULL-Werte bei abgebrochenen Durchläufen; der Temperaturverlauf passt nicht in feste Spalten (wie viele?); jede Änderung am Prozess ändert die eine große Tabelle | mehrere INSERTs je Durchlauf, die zusammengehören (dazu mehr in Schritt 5.1); Abfragen brauchen JOINs |
+    | **Contra** | viele NULL-Werte bei abgebrochenen Durchläufen; der Temperaturverlauf passt nicht in feste Spalten (wie viele?); jede Änderung am Prozess ändert die eine große Tabelle | mehrere INSERTs je Durchlauf, die zusammengehören (dazu mehr in Schritt 5); Abfragen brauchen JOINs |
 
     Technisch möglich ist beides. Sinnvoll ist die Aufteilung vor allem
     wegen des Temperaturverlaufs (eine 1:n-Beziehung) und weil Durchläufe
@@ -193,7 +193,7 @@ Zeile mit den Startwerten der Anlage.
 
 ---
 
-### 2.1 Ein eigener Zugang für die Anlage <span class="zeitangabe">ca. 5 Min.</span> { data-toc-label="2.1 Ein eigener Zugang für die Anlage" }
+### 2 Ein eigener Zugang für die Anlage <span class="zeitangabe">ca. 5 Min.</span> { data-toc-label="2 Ein eigener Zugang für die Anlage" }
 
 !!! info "Anforderung A2"
     Die Anlage greift mit einem eigenen Zugang auf die Datenbank zu,
