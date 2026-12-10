@@ -10,7 +10,7 @@ lernziele:
   - "Ihr könnt vorhersagen, wann ein Trigger feuert und wie viele Zeilen er verarbeitet, und erklären, was die Pseudotabellen inserted und deleted enthalten."
   - "Ihr könnt einen Trigger deaktivieren, aktivieren und entfernen und seine Nebenwirkungen benennen."
   - "Ihr könnt einen von einer KI erzeugten Trigger auf typische Fehler prüfen und begründen, ob eine Regel in eine Constraint, eine Prozedur, einen Trigger oder die Anwendung gehört."
-musterloesungen_sichtbar: false
+musterloesungen_sichtbar: true
 fallstudie: "BestTec (Lehrbrief Anhang 9.2, S. 97–98), erweitert um die Tabellen testlauf, gehalt_log und prj_archiv"
 ki_einsatz: stufe_2_pair_programmer
 bearbeitungsstatus: entworfen
