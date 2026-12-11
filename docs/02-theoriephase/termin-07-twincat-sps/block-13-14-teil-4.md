@@ -72,9 +72,9 @@ Was steht nach dem Durchlauf in der Datenbank?
 
 - [ ] gar nichts, weil der SQL-Text als Ganzes abgelehnt wird
   > SQL Server prüft die Rechte nicht vorab für den ganzen Text, sondern bei jeder einzelnen Anweisung.
-- [x] die Kopfzeile und die Zeilen in WIEGUNG, TRANSPORT und HEIZVORGANG, aber keine Temperaturwerte und kein Abtransport
-- [ ] alles außer den Temperaturwerten
-  > Nach dem Fehler bricht SQL Server die Ausführung des restlichen Textes ab. Was danach kommt, wird nicht mehr ausgeführt.
+- [ ] die Kopfzeile und die Zeilen in WIEGUNG, TRANSPORT und HEIZVORGANG, aber keine Temperaturwerte und kein Abtransport
+  > Ein fehlendes Recht lässt nur die eine Anweisung scheitern. SQL Server macht danach mit der nächsten weiter, also wird auch der Abtransport eingetragen.
+- [x] alles außer den Temperaturwerten
 - [ ] alles, die Temperaturwerte werden später nachgetragen
   > Niemand trägt etwas nach. Die SPS bekommt einen Fehler und verwirft den Durchlauf.
 </quiz>
@@ -94,10 +94,13 @@ Quittiert den Fehler mit Schalter 5 aus.
 Nennt ein Beispiel, bei dem eine Auswertung dadurch falsch wird.
 
 ??? note "Musterlösung anzeigen"
-    In der Datenbank steht ein Durchlauf ohne Fehlercode, aber mit
-    Heizvorgang ohne einen einzigen Temperaturwert und ohne Abtransport.
-    Wer zum Beispiel die durchschnittliche Heizkurve oder die Zahl der
-    vollständig gefertigten Teile auswertet, bekommt falsche Ergebnisse.
+    In der Datenbank steht ein Durchlauf ohne Fehlercode, mit Wiegung,
+    Zufuhr, Heizvorgang und Abtransport, aber ohne einen einzigen
+    Temperaturwert. Das INSERT in `TEMPERATURWERT` ist gescheitert, das
+    INSERT für den Abtransport danach lief trotzdem. Wer zum Beispiel
+    die durchschnittliche Heizkurve auswertet oder für jedes Teil einen
+    Nachweis über den Temperaturverlauf braucht, bekommt falsche oder
+    lückenhafte Ergebnisse, ohne es zu merken.
     Für die SPS ist der Durchlauf dagegen verworfen. SPS und Datenbank
     widersprechen sich jetzt. Genau so entstehen in echten Anlagen
     Daten, denen niemand mehr traut.
@@ -107,9 +110,11 @@ Einheit zusammen: Entweder werden alle wirksam oder keine.
 
 - `BEGIN TRANSACTION` beginnt die Einheit.
 - `COMMIT TRANSACTION` macht alle Änderungen dauerhaft.
-- `SET XACT_ABORT ON` sorgt dafür, dass SQL Server bei einem Fehler
-  nicht nur abbricht, sondern auch alles seit `BEGIN TRANSACTION`
-  zurückrollt.
+- `SET XACT_ABORT ON` ändert, wie SQL Server auf einen Fehler
+  reagiert. Ohne diese Einstellung scheitert bei vielen Fehlern, etwa
+  einem fehlenden Recht, nur die eine Anweisung, und die nächste läuft
+  weiter. Mit `XACT_ABORT ON` bricht SQL Server beim ersten Fehler den
+  ganzen Text ab und rollt alles seit `BEGIN TRANSACTION` zurück.
 
 In der SPS ändern sich dafür nur zwei Stellen in `SqlAufbauen`. Der
 Anfang des SQL-Textes wird von

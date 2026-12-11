@@ -94,7 +94,7 @@ den Klemmen des Racks fehlt noch.
    **Standard PLC Project**. Nennt es genau **`Prozesssteuerung`**,
    denn auf diesen Namen beziehen sich alle Anleitungen im Termin.
 4. Ladet den Start-Stand herunter:
-   [⬇ Start-Stand als PLCopen-XML](PLCopen_XML/stand-00-start.xml)
+   [⬇ Start-Stand als PLCopen-XML](PLCopen_XML/stand-00-start.xml){ download="stand-00-start.xml" }
 5. Rechtsklick auf das SPS-Projekt `Prozesssteuerung` →
    **PLCopenXML importieren …**, die Datei wählen, im folgenden Dialog
    alle Objekte markieren und vorhandene Objekte (zum Beispiel `MAIN`)

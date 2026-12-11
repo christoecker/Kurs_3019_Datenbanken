@@ -229,10 +229,16 @@ Welche Rechte sollte die Anlage (`u_sps`) auf der Datenbank haben? (Mehrfachausw
   > Nein: Der Fehlerkatalog ist Stammdaten und passt zu den Fehlercodes im SPS-Programm.
 </quiz>
 
-Führt jetzt das Skript 04 aus. Ersetzt vorher in der Zeile mit
-`CREATE LOGIN` den Platzhalter `<Passwort aus dem Termin>` durch das
-Passwort, das im Termin bekanntgegeben wird. Am Ende zeigt das Skript
-alle Rechte der Rolle `r_sps`. Vergleicht sie mit eurer Auswahl.
+!!! warning "Vor dem Ausführen: Kennwort für `l_sps` festlegen"
+    Das Skript enthält in der Zeile mit `CREATE LOGIN` den Platzhalter
+    `<euer Kennwort>`. Sucht euch als Gruppe ein eigenes Kennwort aus
+    und tragt es dort zwischen den Hochkommas ein. Nehmt mindestens
+    8 Zeichen mit Groß- und Kleinbuchstaben und Ziffern, ein zu
+    einfaches Kennwort kann SQL Server ablehnen. Notiert es euch: In
+    Teil 2 tragt ihr es im Configurator ein.
+
+Führt jetzt das Skript 04 aus. Am Ende zeigt das Skript alle Rechte
+der Rolle `r_sps`. Vergleicht sie mit eurer Auswahl.
 
 [⬇ 04_nutzer_und_rechte.sql](code/aufg-12-sql-04_nutzer_und_rechte.sql)
 

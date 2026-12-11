@@ -39,7 +39,7 @@ GO
 -- ---------------------------------------------------------------------
 -- Schritt 1: Login auf dem Server
 -- ---------------------------------------------------------------------
-CREATE LOGIN l_sps WITH PASSWORD = '<Passwort aus dem Termin>',
+CREATE LOGIN l_sps WITH PASSWORD = '<euer Kennwort>',
                         DEFAULT_DATABASE = Demonstrator;
 GO
 

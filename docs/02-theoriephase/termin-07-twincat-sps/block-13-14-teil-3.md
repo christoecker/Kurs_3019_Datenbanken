@@ -394,6 +394,33 @@ lösen:
   Den Text baut die neue Methode `SqlAufbauen` zusammen, je Tabelle ein
   Abschnitt.
 
+So läuft das Schreiben ab. Die Verbindung steht schon (Schritte 10
+bis 13 aus 4.1). Weil nichts zurückkommt außer „fertig“, braucht es
+weder `ExecuteDataReturn` noch `fbSqlErgebnis`, ein `Execute` genügt:
+
+```mermaid
+sequenceDiagram
+    participant PR as FB_Prozess
+    participant SK as Schrittkette in FB_Datenbank
+    participant SA as SqlAufbauen / Anhaengen
+    participant BF as fbSqlBefehl
+    participant DS as Database Server
+    participant SQ as SQL Server
+    PR->>SK: bDurchlaufFertig, Daten in stDurchlauf
+    Note over SK: stAuftrag := stDurchlauf, bAuftrag := TRUE
+    SK->>SA: Schritt 20: SqlAufbauen()
+    Note over SA: hängt Abschnitt für Abschnitt an sSql an
+    SA-->>SK: kompletter SQL-Text steht in sSql
+    SK->>BF: Schritt 21: Execute(sSql)
+    BF->>DS: SQL-Text
+    DS->>SQ: ein Auftrag mit allen INSERTs
+    Note over SQ: Kopfzeile eintragen, @id merken, Messwerte mit @id eintragen
+    SQ-->>DS: fertig
+    DS-->>BF: fertig
+    BF-->>SK: Execute liefert TRUE
+    Note over SK: nLetzteNr := nNeueNr, zurück zu Schritt 20
+```
+
 Der Temperaturverlauf ist ein Array mit bis zu 50 Werten. Er wird nicht
 als 50 einzelne INSERTs geschickt, sondern als **ein** INSERT mit
 mehreren Zeilen:
@@ -426,6 +453,29 @@ Welchen SQL-Text erzeugt die Schleife für die drei Werte?
     zu 1000 Zeilen in einer `VALUES`-Liste. Für viel längere Messreihen
     braucht es andere Wege, etwa Massenimport aus Dateien oder eine
     Zeitreihendatenbank (mehr dazu in Termin 8).
+
+👥 **Gemeinsam:** So sieht ein kompletter Text aus, den `SqlAufbauen`
+bei einem Testlauf am Rack zusammengesetzt hat. In `sSql` steht er als
+eine lange Zeile, hier ist er zum Lesen nach Anweisungen umgebrochen.
+Ein einziges `Execute` schickt alle diese Anweisungen auf einmal:
+
+```sql
+SET NOCOUNT ON;
+INSERT INTO DURCHLAUF (sps_lfd_nr, start_utc, ende_utc, fehler_code) VALUES (5, '2026-12-11 11:29:31.031', '2026-12-11 11:29:43.381', NULL);
+DECLARE @id INT = SCOPE_IDENTITY();
+INSERT INTO WIEGUNG (durchlauf_id, gewicht_g, dauer_ms) VALUES (@id, 18.0, 1100);
+INSERT INTO TRANSPORT (durchlauf_id, art, dauer_ms, zwischenzeit_ms) VALUES (@id, 'Z', 2240, 1650);
+INSERT INTO HEIZVORGANG (durchlauf_id, starttemperatur_c, dauer_ms) VALUES (@id, 25.68395, 1450);
+INSERT INTO TEMPERATURWERT (durchlauf_id, lfd_nr, zeitversatz_ms, temperatur_c) VALUES
+    (@id, 1, 0, 25.68395), (@id, 2, 200, 25.68395), (@id, 3, 400, 25.68395), (@id, 4, 600, 25.67785),
+    (@id, 5, 800, 28.70831), (@id, 6, 1000, 30.26475), (@id, 7, 1200, 34.02155), (@id, 8, 1400, 34.98288);
+INSERT INTO TRANSPORT (durchlauf_id, art, dauer_ms, zwischenzeit_ms) VALUES (@id, 'A', 1330, NULL);
+```
+
+Ihr seht die Abschnitte aus `SqlAufbauen` in ihrer Reihenfolge: erst
+die Kopfzeile, dann `@id`, dann je Prozessschritt ein INSERT, der
+Temperaturverlauf als ein INSERT mit acht Zeilen. Die Zufuhr (`Z`) und
+der Abtransport (`A`) landen beide in `TRANSPORT`.
 
 **Code einfügen.**
 

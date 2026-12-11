@@ -89,6 +89,21 @@ SQL Server. Alles, was im Betrieb läuft, liegt auf dem IPC.
 
 ✏️ **In der Gruppe:**
 
+!!! warning "Zuerst: TF6420-Lizenz auf dem IPC aktivieren"
+    Der Database Server läuft nur mit einer gültigen Lizenz. Fehlt sie
+    auf dem IPC oder ist die 7-Tage-Testlizenz abgelaufen, scheitert
+    schon das Anlegen der Verbindung. Aktiviert die Lizenz deshalb
+    vorher (gegebenenfalls erneut) aus eurem TwinCAT-Projekt:
+
+    1. Im Projektmappen-Explorer **SYSTEM → License** öffnen.
+    2. Auf der Registerkarte **Manage Licenses** bei **TF6420** den
+       Haken setzen.
+    3. Auf der Registerkarte **Order Information** auf
+       **7 Days Trial License …** klicken und den angezeigten Code
+       eintippen.
+    4. **Activate Configuration** ausführen und TwinCAT im Run-Modus
+       neu starten. Erst damit kommt die Lizenz auf den IPC.
+
 1. Startet auf eurem Laptop den **TF6420 Configurator**. Ihr habt ihn
    in der Vorbereitung mit TF6420 installiert.
 2. Wählt als Zielsystem den IPC eures Racks. Die Verbindung dorthin
@@ -104,16 +119,26 @@ SQL Server. Alles, was im Betrieb läuft, liegt auf dem IPC.
 | Datenbanktyp | Microsoft SQL Server |
 | Server | `localhost` |
 | Datenbank | `Demonstrator` |
-| Authentifizierung | Benutzername und Passwort: `l_sps` mit dem Passwort aus Skript 04 |
+| Authentifizierung | Benutzername und Passwort: `l_sps` mit eurem Kennwort aus Skript 04 |
 | Verschlüsselung | *Encrypt* und *TrustServerCertificate* einschalten |
 | Datenbank-ID | `1` |
 
 Aktiviert danach die Konfiguration auf dem Zielsystem (*Activate
 Configuration*). Erst die aktivierte Konfiguration gilt.
 
-Zum Test öffnet ihr im Configurator den SQL Query Editor und führt
-`SELECT * FROM PROZESSPARAMETER` aus. Erscheint die Zeile mit den
-Startwerten, steht die Verbindung.
+**Prüfen auf dem IPC.** Die Konfiguration liegt jetzt auf dem IPC. Das
+seht ihr dort selbst:
+
+1. Meldet euch per Remotedesktop am IPC an und startet dort den
+   TF6420 Configurator. Eure Datenbankverbindung mit der ID `1` ist
+   bereits eingetragen, obwohl ihr sie am Laptop angelegt habt.
+2. Öffnet dort den **SQL Query Editor**, wählt die Verbindung aus und
+   führt `SELECT * FROM PROZESSPARAMETER` aus. Erscheint die Zeile mit
+   den Startwerten, steht die Verbindung.
+
+Der SQL Query Editor arbeitet nur mit dem Database Server auf dem
+Rechner, auf dem er läuft. Deshalb führt ihr den Test auf dem IPC aus,
+nicht am Laptop.
 
 In TwinCAT: Die SPS braucht die Datenbank-ID als
 Konstante. Ersetzt die Deklaration von `GVL_Param`. Neu sind nur die
