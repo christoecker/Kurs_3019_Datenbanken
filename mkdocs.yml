@@ -106,6 +106,8 @@ nav:
       - "Termin 7":
           - 02-theoriephase/termin-07-twincat-sps/index.md
           - "SPS trifft Datenbank": 02-theoriephase/termin-07-twincat-sps/block-13-14.md
+      - "Termin 8":
+          - 02-theoriephase/termin-08-nosql-ausblick/index.md
   - Praxisphase:
       - "Woche 1": 01-praxisphase/woche-01/woche-01.md
       - "Woche 2": 01-praxisphase/woche-02/woche-02.md
