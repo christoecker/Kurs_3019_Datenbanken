@@ -64,6 +64,10 @@ exclude_docs: |
   !02-theoriephase/termin-07-twincat-sps/block-*.md
   !02-theoriephase/termin-07-twincat-sps/code/
   !02-theoriephase/termin-07-twincat-sps/PLCopen_XML/
+  02-theoriephase/termin-08-nosql-ausblick/*
+  !02-theoriephase/termin-08-nosql-ausblick/index.md
+  !02-theoriephase/termin-08-nosql-ausblick/block-*.md
+  !02-theoriephase/termin-08-nosql-ausblick/code/
 
 # Unterseiten von Termin 7: nur über die Startseite erreichbar, nicht in der Nav
 not_in_nav: |
