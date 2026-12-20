@@ -62,11 +62,13 @@ from(bucket: "$Bucket")
 $task = @"
 option task = {name: "Heizlampe überwachen", every: 1m}
 
+// Zeitstempel ist der des letzten Heizvorgangs: Bei jedem Lauf wird derselbe
+// Punkt überschrieben, es bleibt also ein Alarm je Heizvorgang.
 $daten
   |> tail(n: 10)
-  |> mean()
+  |> movingAverage(n: 10)
   |> filter(fn: (r) => r._value > $grenze)
-  |> map(fn: (r) => ({_time: now(), _measurement: "alarm", _field: "mittel_s",
+  |> map(fn: (r) => ({_time: r._time, _measurement: "alarm", _field: "mittel_s",
       _value: r._value, anlage: r.anlage}))
   |> to(bucket: "$Bucket", org: "$Org")
 "@
