@@ -1,0 +1,13 @@
+{
+  "durchlauf": 4711,
+  "anlage": "Testzelle",
+  "start": "2026-12-22T09:15:00Z",
+  "wiegen": { "gewicht_g": 118.4, "ok": true },
+  "heizen": {
+    "starttemperatur": 24.8,
+    "heizdauer_s": 4.12,
+    "ok": true,
+    "temperaturverlauf": [24.8, 25.1, 25.7, 26.6, 27.8]
+  },
+  "fehler": null
+}

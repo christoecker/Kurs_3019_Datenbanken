@@ -22,7 +22,7 @@ dabei nicht die bessere Datenbank, sondern für andere Aufgaben gebaut.
 
 Der Termin hat zwei Teile:
 
-1. **NoSQL-Datenbanken** (90 Minuten): Vorführung am Demonstrator mit
+1. [**NoSQL-Datenbanken**](block-15.md) (90 Minuten): Vorführung am Demonstrator mit
    kurzen Kontrollfragen zum Mitmachen.
 2. **Klausurvorbereitung:** Ihr bearbeitet eine Probeklausur in ILIAS,
    anschließend besprechen wir die Musterlösung.

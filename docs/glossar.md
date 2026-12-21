@@ -17,6 +17,9 @@ entsprechend mehrere identifizierende Beziehungen, und erst die
 Kombination aus lokalem Attribut und allen beteiligten
 Fremdschlüsseln macht ihn eindeutig identifizierbar.
 
+**ACID**
+: Die vier Garantien einer relationalen Transaktion: Atomarität (alles oder nichts), Konsistenz (die Regeln der Datenbank bleiben gewahrt), Isolation (parallele Transaktionen stören sich nicht) und Dauerhaftigkeit (Gespeichertes bleibt erhalten).
+
 **Aggregatfunktion (Gruppenfunktion)**
 : Eine Funktion wie `COUNT`, `SUM`, `AVG`, `MIN` oder `MAX`, die viele Zeilen zu einem Wert zusammenfasst. Mit `GROUP BY` wird sie je Gruppe ausgewertet; `NULL`-Werte übergeht sie (außer `COUNT(*)`).
 
@@ -39,6 +42,9 @@ zugreifen soll.
 Entity bzw. jede Beziehung einen konkreten Wert annehmen kann (z. B.
 Bezeichnung, Datum).
 
+**Aufbewahrungsfrist (Retention)**
+: Die Zeit, nach der eine Zeitreihendatenbank alte Daten automatisch löscht. Oft werden Rohdaten vorher zu Kennwerten verdichtet (Downsampling).
+
 **Authentifizierung**
 : Der Nachweis, wer ein Nutzer ist, z. B. durch Login und Passwort. Sie ist die Voraussetzung für die Autorisierung.
 
@@ -46,6 +52,9 @@ Bezeichnung, Datum).
 : Die Entscheidung, was ein (bereits angemeldeter) Nutzer tun darf. In einer Datenbank wird sie über Rechte geregelt, die an Rollen vergeben werden.
 
 ## B
+
+**BASE**
+: Gegenstück zu ACID bei vielen NoSQL-Systemen: grundsätzlich verfügbar, ohne feste Zustandsgarantie und nur „irgendwann konsistent“ (Eventual Consistency). Der Preis für Geschwindigkeit und Verteilung auf viele Rechner.
 
 **Batch (GO)**
 : Ein zusammengehörender Block von SQL-Anweisungen, der gemeinsam an den Server geschickt wird. In SSMS trennt das Kommando `GO` ein Skript in mehrere Batches; es ist kein SQL-Befehl.
@@ -68,6 +77,9 @@ Raute dargestellt.
 
 ## C
 
+**CAP-Theorem**
+: Aussage zu verteilten Datenbanken: Fällt die Verbindung zwischen den Rechnern aus, kann das System nicht zugleich Konsistenz (alle sehen denselben Stand) und Verfügbarkeit (jede Anfrage wird beantwortet) garantieren.
+
 **CHECK-Constraint**
 : Ein Constraint, der festlegt, welche Werte eine Spalte annehmen darf (z. B. ein Wertebereich oder eine Liste erlaubter Texte); die Datenbank lehnt jeden Wert außerhalb ab.
 
@@ -75,6 +87,9 @@ Raute dargestellt.
 : Grafische Notation für ER-Diagramme (nach Peter Chen), bei der
 Kardinalitäten nur als Obergrenze (1, N, M) angegeben werden, nicht als
 Untergrenze.
+
+**Condition Monitoring**
+: Zustandsüberwachung einer Anlage anhand von Messdaten, mit dem Ziel, vor einem Ausfall zu warnen. Im Kurs: Alarm auf das gleitende Mittel der Heizdauer statt auf den Einzelwert.
 
 **Constraint**
 : Eine vom Datenbanksystem durchgesetzte Regel für die gespeicherten Daten, z. B. `NOT NULL`, `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK` oder `DEFAULT`. Constraints lehnen regelwidrige Datenänderungen selbstständig ab, unabhängig davon, welches Programm sie auslöst.
@@ -147,6 +162,9 @@ Anwendungen) anpassen zu müssen.
 **DML (Data Manipulation Language)**
 : Der Teil von SQL, mit dem Daten geändert werden: `INSERT` (einfügen), `UPDATE` (ändern) und `DELETE` (löschen). Jede Anweisung wirkt auf genau eine Tabelle.
 
+**Dokumentdatenbank**
+: NoSQL-Datenbank, die zusammengehörige Daten als verschachteltes Dokument (meist JSON) ablegt. Geeignet für Daten mit wechselndem Aufbau, ein `JOIN` entfällt.
+
 **Drei-Ebenen-Schema-Architektur**
 : Aufteilung eines Datenbanksystems in externe Ebene (Sichten je
 Nutzergruppe), logische Ebene (ein Schema für alle gespeicherten Daten)
@@ -193,6 +211,12 @@ Attribut.
 **Fehlerbild**
 : Ein typisches Muster, nach dem eine syntaktisch korrekte Abfrage trotzdem ein falsches Ergebnis liefert (z. B. fehlende Verknüpfungsbedingung, Duplikate durch den Verbund, `AND`/`OR` ohne Klammern). Die gesammelten Fehlerbilder stehen im Fehlerbildkatalog auf der Info-Seite.
 
+**Feld (Zeitreihe)**
+: Der eigentliche Messwert eines Datenpunkts in InfluxDB, zum Beispiel `heizdauer_s=4.12`. Felder sind nicht indiziert und haben einen festen Datentyp.
+
+**Flux**
+: Abfragesprache von InfluxDB 2. Eine Auswertung ist eine Kette von Schritten, die mit `|>` verbunden sind, zum Beispiel `filter`, `tail` und `movingAverage`.
+
 **Fremdschlüssel (FK)**
 : Ein Attribut (oder eine Attributkombination) einer Relation, das den
 Schlüssel einer anderen — oder derselben — Relation referenziert und
@@ -220,6 +244,9 @@ dieselbe Struktur.
 **Gespeicherte Prozedur (Stored Procedure)**
 : Ein Programm, das mit Namen in der Datenbank liegt und mehrere Schritte ausführt. Man übergibt ihm Werte (Parameter) und ruft es ausdrücklich auf, in SQL Server mit `EXEC`. Mit dem Recht `EXECUTE` kann man Nutzern erlauben, nur die Prozedur aufzurufen, statt direkt auf die Tabellen zuzugreifen.
 
+**Gleitendes Mittel**
+: Mittelwert über die jeweils letzten n Werte einer Reihe. Glättet Ausreißer und zeigt Trends. In SQL Server als Fensterfunktion `AVG() OVER (…)`, in Flux als `movingAverage()`.
+
 **GRANT**
 : SQL-Anweisung, die einem Benutzer oder einer Rolle ein Recht erteilt, z. B. `GRANT SELECT ON abt TO r_controlling`.
 
@@ -242,6 +269,9 @@ Eigentümer-Entity-Typen gleichzeitig haben.
 
 **IDENTITY**
 : Eigenschaft einer Spalte in SQL Server, bei der das Datenbanksystem die Werte (meist aufsteigende Ganzzahlen) beim Einfügen selbst vergibt; typische Umsetzung eines Surrogatschlüssels.
+
+**InfluxDB**
+: Zeitreihendatenbank, die Messwerte mit Zeitstempel speichert, mit eigener Abfragesprache (Flux), Dashboards und Aufgaben, die regelmäßig laufen. Im Kurs mit dem Demonstrator verwendet.
 
 **Informationssystem**
 : Ein Softwaresystem zur Erfassung, Verarbeitung, Speicherung,
@@ -279,6 +309,9 @@ dem Anwender.
 **LEFT JOIN (äußerer Verbund)**
 : Ein Verbund, der alle Zeilen der linken Tabelle behält, auch wenn es in der rechten Tabelle keinen passenden Partner gibt. Die Spalten der rechten Tabelle enthalten dann `NULL`. So erscheint z. B. eine Lektion ohne Vokabeln trotzdem in der Liste, bei `COUNT(spalte)` mit dem Wert 0.
 
+**Line Protocol**
+: Textformat, in dem InfluxDB Daten entgegennimmt: eine Zeile je Datenpunkt aus Messung, Tags, Feldern und Zeitstempel.
+
 **Login**
 : Eine Anmeldung auf Serverebene (Name und Passwort bzw. Windows-Konto). Ein Login wird in einer Datenbank mit einem Benutzer verknüpft.
 
@@ -292,6 +325,9 @@ Schemas in ein logisches Schema, i. d. R. das Relationenmodell.
 : Gleichzeitiger Zugriff mehrerer Nutzer auf denselben Datenbestand; ein
 Datenbanksystem koordiniert diesen Zugriff, ein reiner Dateiansatz kann
 das kaum.
+
+**Messung (Zeitreihe)**
+: In InfluxDB die Art der Daten, vergleichbar mit einem Tabellennamen, zum Beispiel `heizvorgang`.
 
 **Minimale Rechte (Prinzip)**
 : Jeder Nutzer bekommt nur die Rechte, die er für seine Aufgabe braucht. Das begrenzt den Schaden bei Fehlern oder gestohlenen Zugangsdaten.
@@ -317,6 +353,9 @@ Normalformen und die Beseitigung gefundener Verletzungen durch
 Zerlegung in mehrere Relationen, mit dem Ziel, unerwünschte Redundanz
 zu vermeiden.
 
+**NoSQL**
+: Sammelbegriff für Datenbanken, die nicht dem relationalen Modell folgen (Key-Value, Dokument, Spalten, Graph, Zeitreihe). Es gibt keinen einheitlichen Standard und keine gemeinsame Abfragesprache.
+
 **NULL-Wert**
 : Kennzeichnet im Relationenmodell, dass ein optionales Attribut für
 einen bestimmten Datensatz keinen Wert hat.
@@ -328,6 +367,9 @@ einen bestimmten Datensatz keinen Wert hat.
 
 **PLCopen XML**
 : Herstellerübergreifendes Austauschformat für SPS-Programme. In TwinCAT lassen sich damit Bausteine, Strukturen und Variablenlisten exportieren und in ein anderes Projekt importieren.
+
+**Polyglot Persistence**
+: Mehrere Speicherformen nebeneinander, je Datenart die passende, zum Beispiel Aufträge in SQL Server und Messreihen in einer Zeitreihendatenbank.
 
 **PRAGMA**
 : Ein SQLite-Befehl, der Einstellungen der Datenbankverbindung abfragt oder ändert, z. B. `PRAGMA foreign_keys = ON;`. Die Einstellung gilt nur für die aktuelle Verbindung und muss nach jedem Öffnen neu gesetzt werden.
@@ -406,6 +448,9 @@ benennt; besonders hilfreich bei rekursiven Beziehungen.
 
 ## S
 
+**Schema-on-read**
+: Die Datenbank speichert, was ankommt, und die Anwendung deutet die Daten erst beim Lesen. Flexibel, aber fehleranfälliger als Schema-on-write, bei dem die Datenbank beim Schreiben prüft.
+
 **Schlüsselattribut**
 : Ein Attribut (oder eine Kombination von Attributen) eines
 Entity-Typs, dessen Wert(e) jedes Entity eindeutig identifizieren.
@@ -469,6 +514,9 @@ sind, unabhängig von eigenen Anwendungsdatenbanken.
 
 ## T
 
+**Tag (Zeitreihe)**
+: Beschreibende Angabe an einem Datenpunkt in InfluxDB, immer Text, zum Beispiel `anlage=Testzelle`. Tags sind indiziert und eignen sich zum schnellen Filtern und Gruppieren.
+
 **Testfall**
 : Eine kleine, wiederholbare Prüfung: Sie bereitet etwas vor, führt eine Aktion aus und vergleicht das Ergebnis mit der Erwartung (bestanden oder fehlgeschlagen). Gute Testfälle prüfen auch Fehlerfälle, also dass etwas abgelehnt wird.
 
@@ -522,3 +570,8 @@ Datumswerte) — Wertebereiche für Mengen oder Listen sind nicht erlaubt.
 bestehenden Windows-Benutzerkonto bei einer Datenbankinstanz anmelden,
 ohne einen separaten Datenbank-Benutzernamen und ein eigenes Passwort
 einzugeben.
+
+## Z
+
+**Zeitreihendatenbank**
+: Datenbank, die auf Messwerte mit Zeitstempel spezialisiert ist: schnelles Anhängen, komprimierte Ablage, Funktionen für Zeitfenster und Trends, automatisches Löschen oder Verdichten alter Daten.
