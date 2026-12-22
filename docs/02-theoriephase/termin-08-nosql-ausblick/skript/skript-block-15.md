@@ -22,9 +22,9 @@ Der zweite Teil des Termins ist die Probeklausur in ILIAS.
 
 | Teil | Seite | Demo | Zeit |
 |:--------------------------------------|:-------------|:------------------------------------------|---------:|
-| Einstieg, Aufbau, Demonstrator        | Hauptseite   | nur Diagramm                              | 5 Min.  |
+| Einstieg, Aufbau, Demonstrator        | Hauptseite   | Diagramm, **Lauf 1** (Prozessablauf, DB leer) | 5 Min.  |
 | 1 Was ist NoSQL?                      | Teil 1       | keine                                     | 20 Min. |
-| 2 InfluxDB in Aktion                  | Teil 2       | Data Explorer, **Lauf 1**, **Live-Coding**, **Lauf 2**, Tippfehler | 30 Min. |
+| 2 InfluxDB in Aktion                  | Teil 2       | Data Explorer mit Lauf 1, **Vorgeschichte einspielen**, Signalverläufe, **Live-Coding**, **Lauf 2**, Tippfehler | 30 Min. |
 | 3 Condition Monitoring                | Teil 3       | Heizkurven, Dashboard, Task, **Lauf 3 und 4** (Lampe altert) | 35 Min. |
 | 4 Wann unumgänglich?                  | Teil 4       | keine (Rechnung)                          | 14 Min. |
 | 5 Entscheidungshilfe, Klausurfragen   | Teil 5       | keine                                     | 10 Min. |
@@ -45,7 +45,7 @@ und 3, sie trägt den Termin.
 | Was | Ort |
 |:-------------------------|:---------------------------------------------------------------|
 | Kursseite | `docs/02-theoriephase/termin-08-nosql-ausblick/block-15.md` und `block-15-teil-1..5.md` |
-| Demo-Skripte, Flux-Abfragen | `docs/02-theoriephase/termin-08-nosql-ausblick/code/` (`demo-*.ps1`, `demo-*.flux`, `demo-tippfehler.lp`) |
+| Demo-Skripte, Flux-Abfragen | `docs/02-theoriephase/termin-08-nosql-ausblick/code/` (`demo-leeren.ps1`, `demo-vorgeschichte.ps1`, `demo-dashboard.ps1`, `demo-*.flux`, `demo-tippfehler.lp`) |
 | **TwinCAT-Projekt** | `docs/02-theoriephase/termin-08-nosql-ausblick/TcProjekt_Termin08/TcProjekt_Termin08.sln` (eigenes, privates Git-Repo im Kurs-Repo ignoriert) |
 | **Ausgangsstand des Projekts** | Zweig `generalprobe`, Tag `kurs-00-start-lcd` (LCD zeigt die Heizdauer, **kein** `gewicht_g`) |
 | Rückfall, falls das Live-Coding scheitert | Tag `kurs-02-messwert-getestet` (Messwert `gewicht_g` fertig, aber ohne LCD-Anzeige) |
@@ -111,7 +111,7 @@ abkühlen. Mit **zwei Werkstücken im Wechsel** (eins kühlt, eins läuft)
 sparst du Wartezeit im Termin.
 :::
 
-**Testläufe vorab** (alle, **bevor** die Vorgeschichte eingespielt wird):
+**Testläufe vorab** (alle, **bevor** der Bucket in Abschnitt 4 geleert wird):
 
 - [ ] **Testlauf gesund:** Poti R20 (Lampenalterung) auf Anschlag „neu". Soll:
       Heizdauer **etwa 4 s**, LED 5 leuchtet. Prüfen: Data Explorer mit
@@ -148,53 +148,50 @@ git switch --detach kurs-02-messwert-getestet
 
 - [ ] Optional: **Tippfehler-Zeile** einmal einfügen (siehe Teil 2).
 
-## 4. Daten in den Ausgangszustand bringen
+## 4. Bucket leeren und Dashboard prüfen
 
 ::: warnung
-**Reihenfolge einhalten, und zwar erst nach allen Testläufen:**
-Das Skript `demo-vorgeschichte.ps1` legt die Vorgeschichte relativ zum
-**heutigen Datum** an. `demo-heizkurven.flux` erwartet den letzten simulierten
-Lauf „gestern 17:30 UTC". Deshalb das Skript am **Tag des Termins**
-ausführen, nicht früher. Nach dem Skript **keinen** Testlauf mehr machen.
+**Ablauf am Tag des Termins:** Der Bucket ist **zu Beginn des Termins
+komplett leer**. Die simulierte Vorgeschichte wird erst **live in Teil 2**
+eingespielt, deshalb jetzt **nicht** `demo-vorgeschichte.ps1` ausführen.
+Nach dem Leeren **keinen** Testlauf mehr machen, der Lauf 1 findet im Termin
+statt.
 :::
 
 **Schritt 1:** Ordner wechseln und Token für diese PowerShell-Sitzung
 setzen (verdeckte Eingabe, den Token aus der InfluxDB-Oberfläche per
-Rechtsklick einfügen):
+Rechtsklick einfügen). **Dieses Fenster offen lassen**, du brauchst es in
+Teil 2 wieder:
 
 ```powershell
 cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\code
 $env:INFLUX_TOKEN = Read-Host 'InfluxDB-Token' -MaskInput
 ```
 
-**Schritt 2 (Probelauf, sendet nichts):** nur die Kennzahlen anzeigen:
+**Schritt 2:** Bucket komplett leeren (löscht Testläufe, `gewicht_g`,
+Tippfehler und alte Alarme; Dashboard und Aufgabe bleiben):
+
+```powershell
+.\demo-leeren.ps1
+```
+
+**Schritt 3 (Probelauf, sendet nichts):** zeigt die Kennzahlen, die die
+Vorgeschichte später haben wird:
 
 ```powershell
 .\demo-vorgeschichte.ps1 -NurAnzeigen
 ```
 
-**Schritt 3:** Bucket leeren und die Vorgeschichte einspielen:
-
-```powershell
-.\demo-vorgeschichte.ps1 -Leeren
-```
-
-`-Leeren` löscht **alle** Daten im Bucket (Testläufe, `gewicht_g`,
-Tippfehler, alte Alarme) und spielt die Vorgeschichte neu ein: 28 Tage zu
-je 24 Heizvorgängen, ein Ausreißer in der ersten Woche, die letzten sechs
-Läufe etwa 6,3 s. Zum Prüfen schreibt das Skript Kennzahlen:
-
 | Kontrollausgabe des Skripts | Soll |
 |:------------------------------------|:------------------|
 | Heizvorgänge | 672 |
-| Mittel der letzten 10 jetzt | **etwa 5,4 bis 5,5 s** (Schwelle 6 s) |
+| Mittel der letzten 10 | **etwa 5,4 bis 5,5 s** (Schwelle 6 s) |
 | nach 1 Live-Lauf mit 8 s | etwa 5,8 s |
 | nach 2 Live-Läufen mit 8 s | etwa 6,2 s (**über** der Schwelle) |
 
 **Schritt 4:** Dashboard und Alarmaufgabe (nur nötig, wenn sie fehlen oder
 geändert wurden; sie bleiben beim Leeren erhalten). Vorhandene Objekte mit
-gleichem Namen werden ersetzt. Gleiche PowerShell-Sitzung (Token ist
-gesetzt):
+gleichem Namen werden ersetzt:
 
 ```powershell
 .\demo-dashboard.ps1
@@ -207,23 +204,28 @@ sendet nichts:
 .\demo-dashboard.ps1 -NurAnzeigen
 ```
 
-- [ ] In der Weboberfläche: **Dashboards → Condition Monitoring**, Zeitraum
-      **Past 30d**, automatische Aktualisierung auf **10 s**. Alarmtabelle
-      **leer**, „Aktuell" zeigt etwa 5,4.
+- [ ] In der Weboberfläche: **Dashboards → Condition Monitoring**,
+      Zeitraum **Past 30d**, automatische Aktualisierung auf **10 s**.
+      Der Bucket ist leer, die Zellen zeigen „No Results", die Alarmtabelle
+      ist leer.
 - [ ] **Tasks:** „Heizlampe überwachen" ist **aktiv** (läuft jede Minute).
+      Bei leerem Bucket sollte die Aufgabe **ohne Fehler** laufen (in der
+      Laufhistorie prüfen).
 - [ ] Browser-Reiter vorbereiten: (1) Data Explorer, (2) Dashboard,
       (3) Tasks, (4) Load Data > Buckets, (5) Kurswebseite.
-- [ ] Zum Kopieren bereit: `demo-kennwerte.flux`, `demo-heizkurven.flux`,
+- [ ] Zum Kopieren bereit: die Abfragen aus Teil 2, `demo-heizkurven.flux`,
       `demo-tippfehler.lp` (Inhalt der Dateien im Editor offen).
+- [ ] Rack bereit: Poti R20 auf „neu", Schalter 5 an, Waage leer.
 
 ::: hinweis
-**Regel für die Live-Läufe in Teil 2:** Bis zu **vier gesunde Läufe** vor
-dem Poti-Versuch verändern das Mittel nicht (sie ersetzen nur die vier
-alten Normalwerte im Fenster der letzten zehn). Ein **fünfter** gesunder
-Lauf würde bereits einen langsamen Lauf aus dem Fenster schieben, und der
-Alarm käme später oder gar nicht. Gescheiterte Läufe (Fehler vor dem
-Heizen) schreiben nichts und zählen nicht.
+**Läufe vor dem Poti-Versuch:** Die Heizvorgänge dürfen **höchstens etwa 5 s** dauern (Poti R20 auf „neu"), damit nicht versehentlich ein Alarm ausgelöst wird. Bis zu **vier gesunde Läufe**
+(Lauf 1, Lauf 2 und ggf. Wiederholungen) verändern das Mittel nicht, sie
+ersetzen nur die vier alten Normalwerte im Fenster der letzten zehn. Ein
+**fünfter** gesunder Lauf würde bereits einen langsamen Lauf aus dem Fenster
+schieben, und der Alarm käme später oder gar nicht. Gescheiterte Läufe
+(Fehler vor dem Heizen) schreiben nichts und zählen nicht.
 :::
+
 
 ```{=latex}
 \clearpage
@@ -235,6 +237,23 @@ Heizen) schreiben nichts und zählen nicht.
 getauscht (InfluxDB statt SQL Server, Weboberfläche statt SSMS). Der Prozess
 bleibt derselbe: Wiegen, Fördern, Heizen. Ziel des Termins: **wann** passt
 welche Speicherform, nicht **wie** die SPS schreibt.
+
+## Lauf 1: der Prozessablauf [ca. 4 Min.]{.zeit}
+
+Der Bucket ist **leer**. Den Prozess nochmal vorführen, dabei entstehen die
+ersten Daten:
+
+- [ ] **Poti R20 auf „neu"**, Schalter 5 an, LED 5 leuchtet, Waage leer.
+- [ ] Durchlauf fahren (Taster-Folge siehe Abschnitt 3). Beim Heizen zeigt das
+      **LCD** die Heizdauer (etwa 4 s), die Studierenden sehen den Prozess.
+- [ ] Beim Abtransport sagen: „Jetzt schreibt die SPS in InfluxDB. Was dort
+      ankommt, schauen wir uns gleich in Teil 2 an."
+
+::: hinweis
+**Wichtig:** Lauf 1 zählt als **gesunder Lauf** (siehe Regel in Abschnitt 4).
+Nach dem Durchlauf **nichts am Rack verstellen**, das Teil kühlt für Lauf 2
+ab.
+:::
 
 ::: hinweis
 **Hinweisen auf:**
@@ -251,39 +270,89 @@ Consistency) kurz in der Gruppe lösen lassen oder als Hausaufgabe.
 
 # Teil 2: InfluxDB in Aktion [ca. 30 Min.]{.zeit}
 
-## Daten ansehen: Messung, Tag, Feld [ca. 8 Min.]{.zeit}
+## Die ersten Daten: Messung, Tag, Feld [ca. 8 Min.]{.zeit}
 
-**Zeigen (Weboberfläche):**
+Im Bucket liegen bisher **nur die Daten von Lauf 1**. **Load Data → Buckets**
+kurz zeigen („so viel zur Einrichtung, mehr gibt es nicht"), dann im
+**Data Explorer → Script Editor** (Darstellung **Table**).
 
-1. **Load Data → Buckets:** Bucket `demonstrator` zeigen („so viel zur
-   Einrichtung, mehr gibt es nicht").
-2. **Data Explorer** (Query Builder): Bucket `demonstrator`, Measurement
-   `heizvorgang`, Field `heizdauer_s`, Zeitraum **Past 30d**, *Submit*.
-   Graph: Heizdauer je Durchlauf. Dann **View Raw Data**: pro Feld **eine
-   Zeile** (`_time`, `_field`, `_value`).
-3. **Script Editor**, `code/demo-kennwerte.flux` einfügen, *Submit*:
-   dieselben Daten **als breite Tabelle** (`pivot`). Das ist der Einschub
-   „Tabelle ist nicht gleich Tabelle".
+**Abfrage 1: eine Zeile je Feld**
+
+```text
+from(bucket: "demonstrator")
+  |> range(start: -3h)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and r.quelle == "sps")
+  |> last()
+  |> group()
+  |> keep(columns: ["_time", "_field", "_value"])
+```
+
+Ergebnis: Zeilen für `heizdauer_s` und `starttemperatur`, **mit demselben
+Zeitstempel**. Aussage: „Ein Heizvorgang ist hier keine Zeile, sondern
+**eine Zeile je Feld**."
+
+**Abfrage 2: ein Heizvorgang in einer Zeile**
+
+```text
+from(bucket: "demonstrator")
+  |> range(start: -3h)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and r.quelle == "sps")
+  |> last()
+  |> group()
+  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+  |> keep(columns: ["_time", "heizdauer_s", "starttemperatur"])
+```
+
+Ergebnis: **eine** Zeile mit den Spalten `_time`, `heizdauer_s`,
+`starttemperatur`. Das ist der Einschub „Tabelle ist nicht gleich Tabelle".
+Der Unterschied zur ersten Abfrage ist **eine Zeile**: `pivot`.
 
 ::: hinweis
 **Hinweisen auf:** Tags (`anlage`, `quelle`) sind indiziert, Felder nicht.
-`quelle=simuliert` (Skript) gegen `quelle=sps` (live). **Ehrlich:** Bei dieser
-Datenmenge gibt es **keinen Geschwindigkeitsunterschied** zu SQL Server.
+„Wir haben **nichts angelegt**": keine Tabelle, keine Spalten, die erste
+Zeile einer Messung legt sie an. **Ehrlich:** Bei dieser Datenmenge gibt es
+**keinen Geschwindigkeitsunterschied** zu SQL Server.
 :::
 
-## Live-Lauf 1: ein neuer Durchlauf [ca. 5 Min.]{.zeit}
+## Vorgeschichte einspielen, Signalverläufe [ca. 6 Min.]{.zeit}
 
-- [ ] **Poti R20 auf „neu"**, Schalter 5 an, LED 5 leuchtet.
-- [ ] Studierende beobachten, **LCD** zeigt die Heizdauer (etwa 4 s).
-- [ ] Nach dem Abtransport im Data Explorer *Submit* wiederholen: **ein neuer
-      Punkt** mit `quelle=sps` erscheint. Zusätzlich die Temperaturkurve mit
-      `code/demo-temperatur.flux` (Table) oder `heizung`/`temperatur`
-      im Graph.
+Ein einzelner Lauf sagt wenig über die Lampe. Jetzt kommen **vier Wochen
+Vorgeschichte** dazu, aus einem Skript (`quelle=simuliert`). **Im selben
+PowerShell-Fenster** (Token noch gesetzt) **ohne** `-Leeren`, sonst wäre
+Lauf 1 gelöscht:
+
+```powershell
+cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\code
+.\demo-vorgeschichte.ps1
+```
+
+Das Skript braucht einige Sekunden und gibt die Kennzahlen aus (672
+Heizvorgänge, Mittel der letzten 10 etwa 5,4 s). Dann im **Data Explorer**:
+
+1. **Heizdauer je Durchlauf:** Query Builder, Bucket `demonstrator`,
+   Measurement `heizvorgang`, Field `heizdauer_s`, Zeitraum **Past 30d**,
+   Graph. Man sieht die Vorgeschichte, **ganz rechts den Punkt von Lauf 1**
+   (`quelle=sps`), außerdem den Ausreißer in der ersten Woche.
+2. **Signalverlauf:** Die Weboberfläche zeigt auch Verläufe. Script Editor,
+   Darstellung **Graph**:
+
+   ```text
+   from(bucket: "demonstrator")
+     |> range(start: -1d)
+     |> filter(fn: (r) => r._measurement == "heizung" and r._field == "temperatur" and r.quelle == "simuliert")
+   ```
+
+   Gestern liegen etwa 13 Heizvorgänge, jeder ein Anstieg von etwa 25 auf
+   35 °C. Mit der Maus einen Ausschnitt aufziehen, um einen einzelnen Lauf zu
+   vergrößern. Für **Lauf 1** dasselbe mit `code/demo-temperatur.flux`
+   (Table) oder im Graph mit `quelle == "sps"`.
 
 ::: hinweis
-**Hinweisen auf:** „Wir haben **nichts angelegt**": keine Tabelle, keine
-Spalten. Die erste Zeile einer Messung legt sie an.
+**Hinweisen auf:** Zeitreihen sind **Messwerte über die Zeit**. Die
+Weboberfläche stellt sie ohne weitere Werkzeuge dar. `quelle=simuliert`
+(Skript) gegen `quelle=sps` (live).
 :::
+
 
 ## Live-Coding: neuer Messwert `gewicht_g` [ca. 8 Min.]{.zeit}
 
@@ -319,8 +388,8 @@ bleibt. Scheitert das Live-Coding: Tag
 - [ ] Durchlauf fahren (Poti R20 weiter auf „neu"; **gesunde Läufe
       mitzählen**, siehe Regel oben).
 - [ ] Data Explorer: Feldliste aktualisieren, **`gewicht_g` taucht auf**.
-      `demo-kennwerte.flux`: Die Zeile des neuen Laufs hat ein Gewicht, die
-      **älteren Zeilen haben keinen Wert**.
+      `code/demo-kennwerte.flux` (Table): Die Zeile des neuen Laufs hat ein Gewicht, die
+      **älteren Zeilen (z. B. Lauf 1) haben keinen Wert**.
 - [ ] Hinweisen auf: **Die SPS hat die Hoheit**, was gespeichert wird. In
       InfluxDB wurde **nichts umkonfiguriert**. Fair bleiben: SQL Server geht
       mit `ALTER TABLE ... ADD`, nur bewusst und abgestimmt.
@@ -502,5 +571,4 @@ git status -sb
 ```powershell
 Remove-Item Env:INFLUX_TOKEN
 ```
-- [ ] Bucket kann beim nächsten Mal mit `demo-vorgeschichte.ps1 -Leeren`
-      wieder in den Ausgangszustand gebracht werden.
+- [ ] Bucket für den nächsten Durchlauf wieder leeren mit `.\demo-leeren.ps1`

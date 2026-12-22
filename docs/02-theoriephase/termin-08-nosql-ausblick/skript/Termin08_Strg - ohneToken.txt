@@ -1,0 +1,69 @@
+//===== Bucket leeren =====
+cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\code
+$env:INFLUX_TOKEN = Read-Host 'InfluxDB-Token' -MaskInput
+.\demo-leeren.ps1
+// => Hier PowerShell offen lassen!
+
+// WICHTIGE INFO VORAB: Achte bei den Testläufen am Rack darauf, dass die Heizvorgänge max. 5 Sekunden dauern, damit nicht versehentlich ein Alarm durch Überschreitung der Schwelle passiert!
+
+//===== Abfragen nach erstem Testlauf =====
+// 1. Abfrage: Eine Zeile je Feld
+from(bucket: "demonstrator")
+  |> range(start: -30d)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and r.quelle == "sps")
+  |> last()
+  |> group()
+  |> keep(columns: ["_time", "_field", "_value"])
+
+// 2. Abfrage: Ein Heizvorgang in einer Zeile
+from(bucket: "demonstrator")
+  |> range(start: -30d)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and r.quelle == "sps")
+  |> last()
+  |> group()
+  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+  |> keep(columns: ["_time", "heizdauer_s", "starttemperatur"])
+
+//===== Einspielen der "Vorgeschichte (Powershell) =====
+.\demo-vorgeschichte.ps1
+
+//===== Zeigen der Verläufe =====
+// 1. Heizdauern pro Durchlauf über der Zeit (es werden simulierte und der vorherige Testlauf gezeigt)
+from(bucket: "demonstrator")
+  |> range(start: -30d)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and r._field == "heizdauer_s")
+  |> group(columns: ["quelle"])
+
+// 2. Alle gespeicherten Temperaturverläufe
+from(bucket: "demonstrator")
+  |> range(start: -30d)
+  |> filter(fn: (r) => r._measurement == "heizung" and r._field == "temperatur")
+  |> group(columns: ["quelle"])
+
+// -> Über manuelle Selektion in einen Heizvorgang "hineinzoomen", ggf. auch der letzte im Testlauf eingefügte Heizvorgang
+
+// Jetzt wird in der SPS der Wert `gewicht_g` ergänzt, dann kompilieren und Programm laden und weiteren Testlauf machen.
+// Eingabe über Load Data → Buckets → demonstrator → Add Data → Line Protocol → Enter Manually
+heizvorgang,anlage=Testzelle,quelle=handeingabe heizdaur_s=4.2,starttemperatur=24.8
+                                                       ^ Hier ist der Fehler!!!
+
+// Anzeige der alten und neuen Daten
+from(bucket: "demonstrator")
+  |> range(start: -30d)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and (r.quelle == "sps" or r.quelle == "handeingabe"))
+  |> group()
+  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+  |> keep(columns: ["_time", "quelle", "heizdauer_s", "heizdaur_s", "starttemperatur", "gewicht_g"])
+  |> sort(columns: ["_time"])
+
+// => Hier sieht man einen dritten Lauf mit dem field `heizdauer_s` statt `heizdauer_s`
+
+// Wenn man sich jetzt die Heizdauern anzeigen lässt, fehlt der manuell erzeugte Eintrag
+from(bucket: "demonstrator")
+  |> range(start: -30d)
+  |> filter(fn: (r) => r._measurement == "heizvorgang" and r._field == "heizdauer_s")
+  |> group(columns: ["quelle"])
+
+
+// Übergang zu Teil 3: Öffnen des Dashboards und erklären. Dann auf den Code im Abschnitt "Die Datenbank rechnet" auf der Kurswebseite eingehen...
+// Dann zwei Durchgänge machen, in denen die Heizvorgänge zwischen 7 und 8 Sekunden dauern. Dann wird Schwelle des gleitenden Mittels überschritten und es wird ein Fehler ausgelöst und automatisch ein Fehler-Eintrag erzeugt und in der DB gespeichert.

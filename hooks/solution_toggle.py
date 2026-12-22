@@ -56,6 +56,12 @@ _NACHTRAG_BLOCK = re.compile(
 )
 
 
+_DEMO_BLOCK = re.compile(
+    r"<!--\s*DEMO-START\s*-->.*?<!--\s*DEMO-ENDE\s*-->",
+    re.DOTALL,
+)
+
+
 def on_page_markdown(markdown, page, config, files):
     """Blendet Nachtrags- und Musterloesungs-Abschnitte aus, wenn gesetzt."""
     # Nachtraege zuerst: ein verborgener Nachtrag nimmt die darin
@@ -65,6 +71,19 @@ def on_page_markdown(markdown, page, config, files):
         if count:
             log.info(
                 "'%s': %d Nachtrags-Abschnitt(e) ausgeblendet (nachtrag_sichtbar nicht auf true).",
+                page.file.src_uri,
+                count,
+            )
+
+    # Demo-Abschnitte (z. B. Flux-Abfragen fuer die Live-Vorfuehrung): das
+    # Gegenstueck zu den Musterloesungen. Sie stehen waehrend der
+    # Veranstaltung auf der Seite und werden ausgeblendet, sobald
+    # "musterloesungen_sichtbar: true" gesetzt ist (nach dem Termin).
+    if page.meta.get("musterloesungen_sichtbar", False) is True:
+        markdown, count = _DEMO_BLOCK.subn("", markdown)
+        if count:
+            log.info(
+                "'%s': %d Demo-Abschnitt(e) ausgeblendet (musterloesungen_sichtbar: true).",
                 page.file.src_uri,
                 count,
             )

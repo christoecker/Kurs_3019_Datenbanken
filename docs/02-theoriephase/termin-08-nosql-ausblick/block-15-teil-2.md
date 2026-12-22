@@ -12,6 +12,7 @@ lernziele:
   - "Ihr könnt Nachteile und Grenzen einer schemafreien Zeitreihendatenbank benennen."
 fallstudie: "Demonstrator Wiegen-Fördern-Heizen am Rack (eigenes MEA-Szenario)"
 ki_einsatz: keine_pflicht
+musterloesungen_sichtbar: false
 bearbeitungsstatus: entworfen
 publish_date: 2026-12-22
 ---
@@ -114,10 +115,42 @@ Name des Feldes steht in einer Spalte, der Wert in einer anderen:
 | 09:15:00 | starttemperatur | 24,8 |
 | 09:15:00 | gewicht_g | 118,4 |
 
+<!-- DEMO-START -->
+??? example "Flux-Abfrage 1: eine Zeile je Feld"
+    Im Data Explorer auf **Script Editor** umschalten, die Abfrage
+    einfügen und mit *Submit* ausführen (Darstellung **Table**):
+
+    ```text
+    from(bucket: "demonstrator")
+      |> range(start: -30d)
+      |> filter(fn: (r) => r._measurement == "heizvorgang" and r.quelle == "sps")
+      |> last()
+      |> group()
+      |> keep(columns: ["_time", "_field", "_value"])
+    ```
+<!-- DEMO-ENDE -->
+
+
 Erst die Funktion `pivot()` dreht das in die gewohnte breite Form. Eine
 Zeile ist hier also keine Einheit, die die Datenbank
 zusammenhält. Zusammen gehört, was **dieselbe Messung, dieselben Tags
 und denselben Zeitstempel** hat.
+
+<!-- DEMO-START -->
+??? example "Flux-Abfrage 2: ein Heizvorgang in einer Zeile"
+    Dieselbe Abfrage, nur mit `pivot()` am Ende:
+
+    ```text
+    from(bucket: "demonstrator")
+      |> range(start: -30d)
+      |> filter(fn: (r) => r._measurement == "heizvorgang" and r.quelle == "sps")
+      |> last()
+      |> group()
+      |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+      |> keep(columns: ["_time", "heizdauer_s", "starttemperatur"])
+    ```
+<!-- DEMO-ENDE -->
+
 
 Hinzu kommen zwei Unterschiede: Es gibt **keinen Fremdschlüssel**. Der
 Temperaturverlauf aus Termin 7 verwies per `Durchlauf_ID` auf seinen
@@ -140,6 +173,46 @@ nach seinem Ende ein neuer Punkt erscheint:
 
 - die Heizdauer als Kurve über alle Läufe,
 - die Temperaturkurve des einzelnen Laufs.
+
+<!-- DEMO-START -->
+??? example "PowerShell: Vorgeschichte einspielen"
+    Im Ordner `code` des Kurses, mit gesetztem InfluxDB-Token (nicht mit
+    `-Leeren`, sonst ist der erste Testlauf wieder gelöscht):
+
+    ```powershell
+    .\demo-vorgeschichte.ps1
+    ```
+<!-- DEMO-ENDE -->
+
+
+<!-- DEMO-START -->
+??? example "Flux-Abfrage: Heizdauern pro Durchlauf über der Zeit"
+    Script Editor, Darstellung **Graph**. Gezeigt werden die simulierte
+    Vorgeschichte und der vorherige Testlauf (je eine Linie je `quelle`):
+
+    ```text
+    from(bucket: "demonstrator")
+      |> range(start: -30d)
+      |> filter(fn: (r) => r._measurement == "heizvorgang" and r._field == "heizdauer_s")
+      |> group(columns: ["quelle"])
+    ```
+<!-- DEMO-ENDE -->
+
+
+<!-- DEMO-START -->
+??? example "Flux-Abfrage: alle gespeicherten Temperaturverläufe"
+    Dieselbe Darstellung (**Graph**). Über eine manuelle Auswahl mit der
+    Maus lässt sich in einen einzelnen Heizvorgang hineinzoomen, auch in
+    den zuletzt gefahrenen Testlauf:
+
+    ```text
+    from(bucket: "demonstrator")
+      |> range(start: -30d)
+      |> filter(fn: (r) => r._measurement == "heizung" and r._field == "temperatur")
+      |> group(columns: ["quelle"])
+    ```
+<!-- DEMO-ENDE -->
+
 
 Auf eine Besonderheit achtet bitte schon jetzt: Wir mussten **nichts
 anlegen**, keine Tabelle, keine Spalten. Die erste Zeile einer Messung
@@ -220,12 +293,58 @@ Dieselbe Freiheit, die eben bequem war, ist auch die größte Schwäche.
 Wir zeigen es live: Jemand tippt einen Feldnamen falsch,
 `heizdaur_s` statt `heizdauer_s`.
 
+<!-- DEMO-START -->
+??? example "Eingabe mit dem Tippfehler (Line Protocol)"
+    In der Weboberfläche: **Load Data → Buckets → demonstrator → Add Data
+    → Line Protocol → Enter Manually**, diese eine Zeile einfügen (ohne
+    Zeitstempel, es gilt „jetzt") und absenden. Der Fehler steckt in
+    `heizdaur_s`:
+
+    ```text
+    heizvorgang,anlage=Testzelle,quelle=handeingabe heizdaur_s=4.2,starttemperatur=24.8
+    ```
+<!-- DEMO-ENDE -->
+
+
 Das passiert:
 
 1. InfluxDB nimmt die Zeile **ohne Fehlermeldung** an.
 2. Im Data Explorer taucht ein **neues Feld `heizdaur_s`** auf.
 3. In der Heizdauer-Kurve fehlt der Punkt, denn er steckt im falschen
    Feld. Auswertungen, die nach `heizdauer_s` fragen, sehen ihn nie.
+
+<!-- DEMO-START -->
+??? example "Flux-Abfrage: alte und neue Daten nebeneinander"
+    Script Editor, Darstellung **Table**. Man sieht den Lauf von der
+    SPS und den von Hand eingegebenen Lauf, bei dem der Wert in der Spalte
+    `heizdaur_s` steht (und `heizdauer_s` leer ist). Die SPS-Läufe mit
+    `gewicht_g` zeigen außerdem das in der SPS ergänzte Feld:
+
+    ```text
+    from(bucket: "demonstrator")
+      |> range(start: -30d)
+      |> filter(fn: (r) => r._measurement == "heizvorgang" and (r.quelle == "sps" or r.quelle == "handeingabe"))
+      |> group()
+      |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+      |> keep(columns: ["_time", "quelle", "heizdauer_s", "heizdaur_s", "starttemperatur", "gewicht_g"])
+      |> sort(columns: ["_time"])
+    ```
+<!-- DEMO-ENDE -->
+
+
+<!-- DEMO-START -->
+??? example "Flux-Abfrage: Heizdauern anzeigen, der Eintrag fehlt"
+    Dieselbe Abfrage wie bei der Heizdauer-Kurve. Die Handeingabe
+    erscheint nicht, weil sie im Feld `heizdaur_s` liegt:
+
+    ```text
+    from(bucket: "demonstrator")
+      |> range(start: -30d)
+      |> filter(fn: (r) => r._measurement == "heizvorgang" and r._field == "heizdauer_s")
+      |> group(columns: ["quelle"])
+    ```
+<!-- DEMO-ENDE -->
+
 
 Die Datenbank kann nicht wissen, dass es ein Tippfehler war, weil es
 kein Schema gibt, gegen das sie prüfen könnte. SQL Server hätte sofort
