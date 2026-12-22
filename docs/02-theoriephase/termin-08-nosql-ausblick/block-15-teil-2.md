@@ -12,7 +12,7 @@ lernziele:
   - "Ihr könnt Nachteile und Grenzen einer schemafreien Zeitreihendatenbank benennen."
 fallstudie: "Demonstrator Wiegen-Fördern-Heizen am Rack (eigenes MEA-Szenario)"
 ki_einsatz: keine_pflicht
-musterloesungen_sichtbar: false
+musterloesungen_sichtbar: true
 bearbeitungsstatus: entworfen
 publish_date: 2026-12-22
 ---
