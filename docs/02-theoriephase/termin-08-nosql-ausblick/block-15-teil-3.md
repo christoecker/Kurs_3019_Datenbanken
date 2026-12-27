@@ -137,18 +137,63 @@ Dieselbe Abfrage läuft in InfluxDB in zwei Rollen:
 Niemand muss die Auswertung anstoßen. Weder die SPS noch ein Skript noch
 ein Mensch am Bildschirm sind nötig.
 
+### Zurück an die Anlage <span class="zeitangabe">ca. 4 Min.</span> { data-toc-label="Zurück an die Anlage" }
+
+Ein Eintrag im Dashboard hilft nur, wenn jemand hinschaut. Deshalb holt
+sich die SPS das Ergebnis auch selbst und schaltet am Rack eine
+**Alarmlampe**. Alle 5 Sekunden schickt sie eine Flux-Abfrage an den
+Database Server und bekommt **eine Zahl** zurück: das Mittel der letzten
+zehn Heizdauern. Das Rechnen bleibt in der Datenbank.
+
+```mermaid
+%%{init: {'themeVariables': {'fontSize': '0.7rem'}}}%%
+graph LR
+A["SPS schickt<br/>Flux-Abfrage"] --> B["InfluxDB<br/>rechnet das Mittel"] --> C["SPS vergleicht<br/>mit 6 s"] --> D["Alarmlampe"]
+```
+
+??? example "SPS-Code: Trend aus InfluxDB lesen"
+    Die Abfrage:
+
+    ```iecst
+    --8<-- "02-theoriephase/termin-08-nosql-ausblick/code/beispiel-lesen.st:abfrage"
+    ```
+
+    Die Struktur, in die die Antwort geschrieben wird:
+
+    ```iecst
+    --8<-- "02-theoriephase/termin-08-nosql-ausblick/code/beispiel-lesen.st:struktur"
+    ```
+
+    Die Entscheidung in der SPS:
+
+    ```iecst
+    --8<-- "02-theoriephase/termin-08-nosql-ausblick/code/beispiel-lesen.st:auswerten"
+    ```
+
+Zwei Dinge sind dabei leicht zu übersehen:
+
+- Die Abfrage beginnt mit `IXDB2_FLUX#`. Daran erkennt der Database
+  Server, dass es sich um Flux handelt.
+- Die Antwort wird **Spalte für Spalte** in die Struktur geschrieben.
+  Weil zuerst der Zeitstempel kommt, braucht die Struktur auch dafür ein
+  Element. Fehlt es, landet der Zeitstempel in `fMittel`, ohne dass ein
+  Fehler gemeldet wird.
+
+Der Preis: Die Schwelle von 6 s steht jetzt an **zwei Stellen**, in der
+Aufgabe von InfluxDB und im SPS-Programm.
+
 ### Live: Die Lampe altert <span class="zeitangabe">ca. 5 Min.</span> { data-toc-label="Live: Die Lampe altert" }
 
 Der Stand vor dem Versuch: Die letzten sechs Läufe waren schon
 schlechter, das Mittel liegt bei etwa **5,5 s**, unter der Schwelle.
-Kein Alarm. Dann stellen wir am Poti die Lampe schlechter und fahren
+Kein Alarm, die Lampe am Rack ist aus. Dann stellen wir am Poti die Lampe schlechter und fahren
 zwei Läufe mit etwa **8 s**:
 
 1. Nach dem ersten Lauf steigt das Mittel auf etwa 5,8 s. Noch kein
    Alarm.
 2. Nach dem zweiten Lauf liegt es bei etwa 6,2 s und damit über der
    Schwelle. Innerhalb einer Minute erscheint in der Alarmtabelle ein
-   **Eintrag**.
+   **Eintrag**, und am Rack geht die **Alarmlampe** an.
 
 Beobachtet dabei: Ein einzelner langer Lauf hätte den Alarm nicht
 ausgelöst. Erst die **Reihe** zeigt, dass etwas nicht stimmt.
@@ -223,8 +268,9 @@ müsst ihr bei der InfluxDB-Lösung eingreifen, wo bei einer Lösung aus
 SPS, SQL-Abfrage und Prozedur? Was folgt daraus für Wartung und Fehlersuche?
 
 ??? note "Musterlösung anzeigen"
-    InfluxDB: an einer Stelle, in der Aufgabe, in der die Schwelle als
-    Zahl steht. Verteilte Lösung: Die Schwelle kann in der SPS, in der
+    InfluxDB: in der Aufgabe, in der die Schwelle als Zahl steht. In
+    unserem Aufbau zusätzlich im SPS-Programm, das die Alarmlampe
+    schaltet. Verteilte Lösung: Die Schwelle kann in der SPS, in der
     Abfrage oder in der Prozedur stehen, vielleicht sogar an mehreren Stellen.
     Man muss erst herausfinden, wo, und danach alle Stellen
     gleichzeitig ändern, sonst widersprechen sie sich. Je mehr Orte die

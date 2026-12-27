@@ -47,8 +47,8 @@ und 3, sie trägt den Termin.
 | Kursseite | `docs/02-theoriephase/termin-08-nosql-ausblick/block-15.md` und `block-15-teil-1..5.md` |
 | Demo-Skripte, Flux-Abfragen | `docs/02-theoriephase/termin-08-nosql-ausblick/code/` (`demo-leeren.ps1`, `demo-vorgeschichte.ps1`, `demo-dashboard.ps1`, `demo-*.flux`, `demo-tippfehler.lp`) |
 | **TwinCAT-Projekt** | `docs/02-theoriephase/termin-08-nosql-ausblick/TcProjekt_Termin08/TcProjekt_Termin08.sln` (eigenes, privates Git-Repo im Kurs-Repo ignoriert) |
-| **Ausgangsstand des Projekts** | Zweig `generalprobe`, Tag `kurs-00-start-lcd` (LCD zeigt die Heizdauer, **kein** `gewicht_g`) |
-| Rückfall, falls das Live-Coding scheitert | Tag `kurs-02-messwert-getestet` (Messwert `gewicht_g` fertig, aber ohne LCD-Anzeige) |
+| **Ausgangsstand des Projekts** | Zweig `generalprobe`, Tag `kurs-05-start-trend` (LCD zeigt die Heizdauer, SPS liest den Trend und schaltet die Alarmlampe, **kein** `gewicht_g`) |
+| Rückfall, falls das Live-Coding scheitert | Tag `kurs-06-messwert-trend` (wie der Ausgangsstand, zusätzlich Messwert `gewicht_g`) |
 | InfluxDB | Entwicklungsrechner, `http://localhost:8086`, Org `Hellwig`, Bucket `demonstrator` |
 
 ::: warnung
@@ -60,12 +60,8 @@ Repo schreiben. Zum Setzen für die Sitzung:
 
 ## 2. TwinCAT-Projekt vorbereiten
 
-- [ ] Auf dem Rack läuft noch der **Versuchsstand** (Trendwarnung): Er wird
-      jetzt ersetzt. XAE öffnen, falls schon offen: Lösung **ohne Speichern
-      schließen**.
 - [ ] **Projekt in den Ausgangsstand bringen** (PowerShell, XAE vorher
-      geschlossen). Die Datei `.tsproj` zeigt noch Änderungen vom Versuch
-      (u. a. `GVL.bLampeAlarm`), deshalb erst zurücksetzen:
+      **ohne Speichern** schließen):
 
 ```powershell
 cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\TcProjekt_Termin08
@@ -73,7 +69,7 @@ git status --short
 git restore .
 git switch generalprobe
 git status -sb
-git rev-parse generalprobe "kurs-00-start-lcd^{commit}"
+git rev-parse generalprobe "kurs-05-start-trend^{commit}"
 ```
 
 Die beiden letzten Hashes müssen **gleich** sein, `git status` zeigt
@@ -84,7 +80,11 @@ keine Änderungen.
       TwinCAT neu startet: Rack abwarten, dann Login.
 - [ ] **TF6420 prüfen:** Lizenz (Testlizenz läuft nach wenigen Tagen ab)
       aktiv, im Configurator der **Verbindungstest** zur InfluxDB erfolgreich
-      (Server = volle URL `http://localhost:8086`), Database Server läuft.
+      und Database Server läuft. Läuft die SPS auf dem IPC, ist das Zielsystem
+      im Configurator der **IPC** und der Server die **IP des
+      Entwicklungsrechners** an der Leitung zum IPC
+      (`http://<IP>:8086`, **nicht** `localhost`). Die IP nach jedem
+      Netzwerkwechsel prüfen (`ipconfig`).
 - [ ] Am Rack: **Schalter 5** an (Aufzeichnung ein). LED 5 leuchtet = alles
       gut, **schnelles Blinken = Schreibfehler**.
 
@@ -126,12 +126,12 @@ sparst du Wartezeit im Termin.
 ```powershell
 cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\TcProjekt_Termin08
 $p = "TcProjekt_Termin08/Prozesssteuerung"
-git diff kurs-00-start-lcd kurs-02-messwert-getestet -- "$p/DUTs" "$p/POUs/FB_InfluxDB.TcPOU"
+git diff kurs-05-start-trend kurs-06-messwert-trend -- "$p/DUTs" "$p/POUs/FB_InfluxDB.TcPOU"
 ```
 
 - [ ] **Danach den Ausgangsstand wieder laden** (XAE schließen **ohne
       Speichern**), dann Build, Activate, Login, Start. Der Stand auf dem
-      Rack muss `kurs-00-start-lcd` sein (kein `gewicht_g`):
+      Rack muss `kurs-05-start-trend` sein (kein `gewicht_g`):
 
 ```powershell
 cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\TcProjekt_Termin08
@@ -140,10 +140,10 @@ git status -sb
 ```
 
 - [ ] **Rückfall** (nur falls das Live-Coding im Termin scheitert): fertige
-      Fassung mit `gewicht_g`, aber ohne LCD-Anzeige:
+      Fassung mit `gewicht_g`:
 
 ```powershell
-git switch --detach kurs-02-messwert-getestet
+git switch --detach kurs-06-messwert-trend
 ```
 
 - [ ] Optional: **Tippfehler-Zeile** einmal einfügen (siehe Teil 2).
@@ -380,7 +380,7 @@ Database Server → Line Protocol → InfluxDB). Dann in XAE **zwei Stellen**:
 **Nach der Vorführung nichts speichern bzw. am Ende `git restore .` im
 Projektordner** (siehe „Nach dem Termin"), damit der Ausgangsstand erhalten
 bleibt. Scheitert das Live-Coding: Tag
-`kurs-02-messwert-getestet` laden (ohne LCD-Anzeige, sonst identisch).
+`kurs-06-messwert-trend` laden.
 :::
 
 ## Live-Lauf 2: `gewicht_g` erscheint [ca. 5 Min.]{.zeit}
@@ -496,11 +496,27 @@ Zeitstempel (Sekunden Abstand) so, dass zwei verschiedene Punkte entstehen
 (Zeile jeweils einzeln absenden, mit etwa 30 s Abstand).
 :::
 
+## Zurück an die Anlage: die Alarmlampe [ca. 4 Min.]{.zeit}
+
+Die SPS fragt alle 5 s das Mittel aus InfluxDB ab (`FB_Trendwarnung`,
+solange Schalter 5 an ist) und schaltet über 6 s die **Alarmlampe**.
+
+- [ ] Nach Lauf 4 auf die **Alarmlampe** am Rack zeigen.
+- [ ] Optional in XAE online `MAIN.fbTrend` zeigen: `sAbfrage`, `fMittel`
+      (gleicher Wert wie „Aktuell" im Dashboard), `bAlarm`.
+- [ ] Auf der Seite die Aufklappbox mit dem SPS-Code öffnen.
+
 ::: hinweis
-**Nicht vertiefen:** Der **Alarm wird nur im Dashboard gezeigt.** Wie ein
-Alarm zurück in die SPS käme, ist heute **nicht Thema** und wird **nicht**
-vorgeführt. Bei einer Nachfrage: „Das ist eine Frage der Anbindung, heute
-geht es um die Speicherform."
+**Hinweisen auf:** Das Präfix `IXDB2_FLUX#`, die Antwort wird
+**spaltenweise** in die Struktur geschrieben (auch der Zeitstempel), und
+die Schwelle steht jetzt an **zwei Stellen** (InfluxDB-Aufgabe und
+`GVL_Param.fTrendSchwelle`).
+:::
+
+::: warnung
+**Lampe bleibt aus?** `fbTrend.sMeldung` ansehen. Steht dort „Keine
+Heizvorgaenge gefunden", ist der Bucket leer. Bei Verbindungsfehlern
+Server-Adresse im Configurator prüfen.
 :::
 
 ## Und in SQL Server? [ca. 8 Min.]{.zeit}
@@ -557,7 +573,7 @@ unsicher waren.
 # Nach dem Termin [Aufräumen]{.zeit}
 
 - [ ] XAE schließen **ohne Speichern**, das Projekt bleibt auf
-      `generalprobe` / `kurs-00-start-lcd`:
+      `generalprobe` / `kurs-05-start-trend`:
 
 ```powershell
 cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\TcProjekt_Termin08
