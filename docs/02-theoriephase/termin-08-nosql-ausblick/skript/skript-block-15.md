@@ -13,6 +13,13 @@ Kein Token in dieses Dokument schreiben (öffentliches Repo)!
 ```
 
 ::: hinweis
+**Story:** Derselbe Prozess wie in Termin 7 (Wiegen, Fördern, Heizen), aber
+jetzt schreibt die SPS die Daten in **InfluxDB**. Gründe für eine
+Zeitreihendatenbank könnten **Geschwindigkeit und Datenmenge** sein (das
+trifft hier **nicht** zu) oder die **Datenverarbeitung auf der
+Datenbankseite**. Genau das nutzen wir für ein einfaches **Condition
+Monitoring**: Überwacht wird die **Heizdauer**.
+
 **Ziel:** Die Studierenden sehen, was eine Zeitreihendatenbank mitbringt
 (Datenmodell, Auswertung, Alarm), und lernen ihre **Nachteile** kennen.
 NoSQL wird **nicht** als „besser" verkauft. Die Studierenden haben nichts
@@ -48,7 +55,6 @@ und 3, sie trägt den Termin.
 | Demo-Skripte, Flux-Abfragen | `docs/02-theoriephase/termin-08-nosql-ausblick/code/` (`demo-leeren.ps1`, `demo-vorgeschichte.ps1`, `demo-dashboard.ps1`, `demo-*.flux`, `demo-tippfehler.lp`) |
 | **TwinCAT-Projekt** | `docs/02-theoriephase/termin-08-nosql-ausblick/TcProjekt_Termin08/TcProjekt_Termin08.sln` (eigenes, privates Git-Repo im Kurs-Repo ignoriert) |
 | **Ausgangsstand des Projekts** | Zweig `generalprobe`, Tag `kurs-05-start-trend` (LCD zeigt die Heizdauer, SPS liest den Trend und schaltet die Alarmlampe, **kein** `gewicht_g`) |
-| Rückfall, falls das Live-Coding scheitert | Tag `kurs-06-messwert-trend` (wie der Ausgangsstand, zusätzlich Messwert `gewicht_g`) |
 | InfluxDB | Entwicklungsrechner, `http://localhost:8086`, Org `Hellwig`, Bucket `demonstrator` |
 
 ::: warnung
@@ -57,6 +63,17 @@ und 3, sie trägt den Termin.
 Repo schreiben. Zum Setzen für die Sitzung:
 `$env:INFLUX_TOKEN = '<Token>'`.
 :::
+
+## InfluxDB starten (zuerst)
+
+- [ ] **Vor dem Termin InfluxDB starten** (PowerShell). Das Skript beendet
+      einen laufenden Server, startet ihn neu und öffnet die Weboberfläche
+      `http://localhost:8086`. Die Daten bleiben erhalten. Das Fenster von
+      `influxd` **offen lassen**.
+
+```powershell
+D:\CGT\Lehre\DUD\00-projektsteuerung\influxdb-starten.ps1
+```
 
 ## 2. TwinCAT-Projekt vorbereiten
 
@@ -97,19 +114,12 @@ keine Änderungen.
    State), wieder **entnehmen**.
 3. Werkstück auf das Band legen (Lichtschranke B20), das Band fährt
    automatisch bis zum Ofen (B22).
-4. **Taster 3** heizt, **aber nur wenn das Teil unter 32 °C ist.** Die Lampe
-   heizt bis 35 °C, das **LCD zeigt die Heizdauer**. Zeitlimit 10 s (sonst
-   Fehler F03).
+4. **Taster 3** heizt bis 35 °C, das **LCD zeigt die Heizdauer**. Zeitlimit
+   10 s (sonst Fehler F03).
 5. **Taster 4** startet den Abtransport bis B23, Werkstück **entnehmen**.
    Danach wird der Datenpunkt geschrieben.
 6. Fehler quittieren: Taster 1 und 2 gleichzeitig (Waage leer, B20/B22/B23
    frei).
-
-::: hinweis
-**Abkühlen einplanen:** Zwischen zwei Läufen muss das Teil unter 32 °C
-abkühlen. Mit **zwei Werkstücken im Wechsel** (eins kühlt, eins läuft)
-sparst du Wartezeit im Termin.
-:::
 
 **Testläufe vorab** (alle, **bevor** der Bucket in Abschnitt 4 geleert wird):
 
@@ -137,13 +147,6 @@ git diff kurs-05-start-trend kurs-06-messwert-trend -- "$p/DUTs" "$p/POUs/FB_Inf
 cd D:\CGT\Lehre\DUD\docs\02-theoriephase\termin-08-nosql-ausblick\TcProjekt_Termin08
 git restore .
 git status -sb
-```
-
-- [ ] **Rückfall** (nur falls das Live-Coding im Termin scheitert): fertige
-      Fassung mit `gewicht_g`:
-
-```powershell
-git switch --detach kurs-06-messwert-trend
 ```
 
 - [ ] Optional: **Tippfehler-Zeile** einmal einfügen (siehe Teil 2).
@@ -251,8 +254,7 @@ ersten Daten:
 
 ::: hinweis
 **Wichtig:** Lauf 1 zählt als **gesunder Lauf** (siehe Regel in Abschnitt 4).
-Nach dem Durchlauf **nichts am Rack verstellen**, das Teil kühlt für Lauf 2
-ab.
+Nach dem Durchlauf **nichts am Rack verstellen**.
 :::
 
 ::: hinweis
@@ -379,8 +381,7 @@ Database Server → Line Protocol → InfluxDB). Dann in XAE **zwei Stellen**:
 ::: warnung
 **Nach der Vorführung nichts speichern bzw. am Ende `git restore .` im
 Projektordner** (siehe „Nach dem Termin"), damit der Ausgangsstand erhalten
-bleibt. Scheitert das Live-Coding: Tag
-`kurs-06-messwert-trend` laden.
+bleibt.
 :::
 
 ## Live-Lauf 2: `gewicht_g` erscheint [ca. 5 Min.]{.zeit}
@@ -483,7 +484,7 @@ die **Reihe**. Das Mittel liegt ab Lauf 4 über 6 s, eine Einzelschwelle von
 :::
 
 ::: warnung
-**Plan B, falls der Lauf am Rack nicht klappt** (Fehler, Teil zu warm,
+**Plan B, falls der Lauf am Rack nicht klappt** (Fehler,
 Schreibfehler): Zwei Punkte von Hand einfügen (Load Data → Buckets →
 Add Data → Line Protocol → Enter Manually), jeweils mit
 `quelle=sps` und etwa 8 s Heizdauer:
