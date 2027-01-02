@@ -1,0 +1,1872 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="Beckhoff Automation GmbH" productName="TwinCAT PLC Control" productVersion="3.5.21.61" creationDateTime="2026-12-10T22:09:12.5097531" />
+  <contentHeader name="Prozesssteuerung" modificationDateTime="2026-12-10T22:09:12.5127511">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations />
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/application" handleUnknown="implementation">
+      <resource name="Prozesssteuerung">
+        <task name="PlcTask" interval="PT0S" priority="20">
+          <pouInstance name="MAIN" typeName="">
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+            </documentation>
+          </pouInstance>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/tasksettings" handleUnknown="implementation">
+              <TaskSettings KindOfTask="Cyclic" Interval="10000" IntervalUnit="us" WithinSPSTimeSlicing="true">
+                <Watchdog Enabled="false" TimeUnit="ms" />
+              </TaskSettings>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>4329dee3-6f9d-4d06-8ecb-34406d1c4420</ObjectId>
+            </data>
+          </addData>
+        </task>
+        <globalVars name="GVL_Param" constant="true">
+          <variable name="F_GEWICHT_FAKTOR">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="1.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> g je Digit von GVL.nWeight (EL3356)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="F_TEMP_FAKTOR">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.00305183" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C je Digit von GVL.nTemperature (EL3204)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="F_TEMP_OFFSET">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="-0.0002525" />
+            </initialValue>
+          </variable>
+          <variable name="N_HEIZLEISTUNG_EIN">
+            <type>
+              <UINT />
+            </type>
+            <initialValue>
+              <simpleValue value="32767" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Ausgabewert Lampe an (EL4002, 10 V)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="N_GESCHW_NENN">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="10000" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Bandgeschwindigkeit bei Poti R10 auf Maximum (EL7037)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="N_TEMP_WERTE_MAX">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="50" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Groesse des Temperaturpuffers (10 s / 200 ms)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="fGewichtSchwelle">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="5.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> g, Werkstueck erkannt / entnommen</xhtml>
+            </documentation>
+          </variable>
+          <variable name="fTempFreigabe">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="32.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C, Heizen nur unterhalb dieser Temperatur freigeben</xhtml>
+            </documentation>
+          </variable>
+          <variable name="fTempZiel">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="35.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C, Heizen beendet</xhtml>
+            </documentation>
+          </variable>
+          <variable name="tTimeoutWiegen">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#5s0ms" />
+            </initialValue>
+          </variable>
+          <variable name="tTimeoutZufuhr">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#10s0ms" />
+            </initialValue>
+          </variable>
+          <variable name="tTimeoutHeizen">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#10s0ms" />
+            </initialValue>
+          </variable>
+          <variable name="tTimeoutAbtransport">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#5s0ms" />
+            </initialValue>
+          </variable>
+          <variable name="tAbtastung">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#200ms" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Abtastzeit Temperaturverlauf</xhtml>
+            </documentation>
+          </variable>
+          <variable name="tWiegenMin">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#300ms" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Steady State erst nach dieser Zeit auswerten</xhtml>
+            </documentation>
+          </variable>
+          <variable name="tTasterInit">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#3s0ms" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster 1 halten in Schritt 1 -&gt; INIT</xhtml>
+            </documentation>
+          </variable>
+          <variable name="tTaraImpuls">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#500ms" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Dauer des Tara-Signals</xhtml>
+            </documentation>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+              <Attributes>
+                <Attribute Name="qualified_only" Value="" />
+              </Attributes>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/buildproperties" handleUnknown="implementation">
+              <BuildProperties>
+                <LinkAlways>true</LinkAlways>
+              </BuildProperties>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">{attribute 'qualified_only'}
+VAR_GLOBAL CONSTANT
+	// Hardware-Skalierung: am Rack pruefen und ggf. anpassen
+	F_GEWICHT_FAKTOR		: REAL := 1.0;		// g je Digit von GVL.nWeight (EL3356)
+	F_TEMP_FAKTOR			: REAL := 0.00305183;		// Grad C je Digit von GVL.nTemperature (EL3204)
+	F_TEMP_OFFSET			: REAL := -0.0002525;
+	N_HEIZLEISTUNG_EIN		: UINT := 32767;	// Ausgabewert Lampe an (EL4002, 10 V)
+	N_GESCHW_NENN			: INT  := 10000;	// Bandgeschwindigkeit bei Poti R10 auf Maximum (EL7037)
+	N_TEMP_WERTE_MAX		: INT  := 50;		// Groesse des Temperaturpuffers (10 s / 200 ms)
+
+END_VAR
+
+// Prozessparameter: bewusst als Variablen, damit sie spaeter aus einer
+// Datenbanktabelle (Prozessparameter) gelesen werden koennen
+VAR_GLOBAL
+	fGewichtSchwelle		: REAL := 5.0;		// g, Werkstueck erkannt / entnommen
+	fTempFreigabe			: REAL := 32.0;		// Grad C, Heizen nur unterhalb dieser Temperatur freigeben
+	fTempZiel				: REAL := 35.0;		// Grad C, Heizen beendet
+	tTimeoutWiegen			: TIME := T#5S;
+	tTimeoutZufuhr			: TIME := T#10S;
+	tTimeoutHeizen			: TIME := T#10S;
+	tTimeoutAbtransport		: TIME := T#5S;
+	tAbtastung				: TIME := T#200MS;	// Abtastzeit Temperaturverlauf
+	tWiegenMin				: TIME := T#300MS;	// Steady State erst nach dieser Zeit auswerten
+	tTasterInit				: TIME := T#3S;		// Taster 1 halten in Schritt 1 -&gt; INIT
+	tTaraImpuls				: TIME := T#500MS;	// Dauer des Tara-Signals
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>b869b0aa-419b-4c7e-ae1c-da6ec168f3e6</ObjectId>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/mixedattrsvarlist" handleUnknown="implementation">
+              <MixedAttrsVarList>
+                <globalVars name="GVL_Param" constant="true">
+                  <variable name="F_GEWICHT_FAKTOR">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> g je Digit von GVL.nWeight (EL3356)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="F_TEMP_FAKTOR">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.00305183" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C je Digit von GVL.nTemperature (EL3204)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="F_TEMP_OFFSET">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="-0.0002525" />
+                    </initialValue>
+                  </variable>
+                  <variable name="N_HEIZLEISTUNG_EIN">
+                    <type>
+                      <UINT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="32767" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Ausgabewert Lampe an (EL4002, 10 V)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="N_GESCHW_NENN">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="10000" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Bandgeschwindigkeit bei Poti R10 auf Maximum (EL7037)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="N_TEMP_WERTE_MAX">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="50" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Groesse des Temperaturpuffers (10 s / 200 ms)</xhtml>
+                    </documentation>
+                  </variable>
+                </globalVars>
+                <globalVars name="GVL_Param">
+                  <variable name="fGewichtSchwelle">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="5.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> g, Werkstueck erkannt / entnommen</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fTempFreigabe">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="32.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C, Heizen nur unterhalb dieser Temperatur freigeben</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fTempZiel">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="35.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C, Heizen beendet</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tTimeoutWiegen">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#5s0ms" />
+                    </initialValue>
+                  </variable>
+                  <variable name="tTimeoutZufuhr">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#10s0ms" />
+                    </initialValue>
+                  </variable>
+                  <variable name="tTimeoutHeizen">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#10s0ms" />
+                    </initialValue>
+                  </variable>
+                  <variable name="tTimeoutAbtransport">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#5s0ms" />
+                    </initialValue>
+                  </variable>
+                  <variable name="tAbtastung">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#200ms" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Abtastzeit Temperaturverlauf</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tWiegenMin">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#300ms" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Steady State erst nach dieser Zeit auswerten</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tTasterInit">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#3s0ms" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster 1 halten in Schritt 1 -&gt; INIT</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tTaraImpuls">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#500ms" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Dauer des Tara-Signals</xhtml>
+                    </documentation>
+                  </variable>
+                </globalVars>
+              </MixedAttrsVarList>
+            </data>
+          </addData>
+        </globalVars>
+        <globalVars name="GVL">
+          <variable name="bS10" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster/Schalter 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bS11" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster/Schalter 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bS12" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster/Schalter 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bS13" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster/Schalter 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bSteadyState" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Steady state erreicht</xhtml>
+            </documentation>
+          </variable>
+          <variable name="nWeight" address="%I*">
+            <type>
+              <DINT />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Gewicht (Rohwert)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="nPotiR10" address="%I*">
+            <type>
+              <INT />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Poti R10 (Rohwert)</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bB20" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Positionssensoren</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bB21" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Positionssensoren</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bB22" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Positionssensoren</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bB23" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Positionssensoren</xhtml>
+            </documentation>
+          </variable>
+          <variable name="nTemperature" address="%I*">
+            <type>
+              <INT />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Temperatur</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bS14" address="%I*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schalter 5: Datenbankverbindung ein/aus</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bLED10" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> LEDs 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bLED11" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> LEDs 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bLED12" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> LEDs 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bLED13" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> LEDs 1 - 4</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bTara" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start Tara-Vorgang</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bStepperEnable" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schrittmotor einschalten</xhtml>
+            </documentation>
+          </variable>
+          <variable name="nStepperVelocity" address="%Q*">
+            <type>
+              <INT />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Geschwindigkeit des Schrittmotors</xhtml>
+            </documentation>
+          </variable>
+          <variable name="nHeatingPower" address="%Q*">
+            <type>
+              <UINT />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Heizleistung</xhtml>
+            </documentation>
+          </variable>
+          <variable name="bLED14" address="%Q*">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> LED 5: Status Datenbankverbindung</xhtml>
+            </documentation>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+              <Attributes>
+                <Attribute Name="qualified_only" Value="" />
+              </Attributes>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/buildproperties" handleUnknown="implementation">
+              <BuildProperties>
+                <LinkAlways>true</LinkAlways>
+              </BuildProperties>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">{attribute 'qualified_only'}
+VAR_GLOBAL
+	// === INPUTS ===
+	bS10, bS11, bS12, bS13	AT%I*	: BOOL;		// Taster/Schalter 1 - 4
+	bSteadyState 			AT%I*	: BOOL;		// Steady state erreicht
+	nWeight 				AT%I*	: DINT;		// Gewicht (Rohwert)
+	nPotiR10 				AT%I*	: INT;		// Poti R10 (Rohwert)
+	bB20, bB21, bB22, bB23 	AT%I*	: BOOL;		// Positionssensoren
+	nTemperature			AT%I*	: INT;		// Temperatur
+	bS14					AT%I*	: BOOL;		// Schalter 5: Datenbankverbindung ein/aus
+
+	// === OUTPUTS ===
+	bLED10, bLED11, bLED12, bLED13 	AT%Q*	: BOOL;		// LEDs 1 - 4
+	bTara 							AT%Q* 	: BOOL;		// Start Tara-Vorgang
+	bStepperEnable					AT%Q* 	: BOOL;		// Schrittmotor einschalten
+	nStepperVelocity				AT%Q* 	: INT;		// Geschwindigkeit des Schrittmotors
+	nHeatingPower					AT%Q* 	: UINT;		// Heizleistung
+	bLED14							AT%Q*	: BOOL;		// LED 5: Status Datenbankverbindung
+
+END_VAR</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+            <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+              <ObjectId>246847f0-59f8-4c42-838c-be4f8428a6a0</ObjectId>
+            </data>
+          </addData>
+        </globalVars>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+            <dataType name="E_Fehlercode">
+              <baseType>
+                <enum>
+                  <values>
+                    <value name="KEIN" value="0" />
+                    <value name="F01_WIEGEN_ZEIT" value="1" />
+                    <value name="F02_ZUFUHR_ZEIT" value="2" />
+                    <value name="F03_HEIZEN_ZEIT" value="3" />
+                    <value name="F04_WERKSTUECK_ENTFERNT" value="4" />
+                    <value name="F05_ABTRANSPORT_ZEIT" value="5" />
+                  </values>
+                </enum>
+              </baseType>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/enumvaluedocumentation" handleUnknown="implementation">
+                  <EnumValueDocumentation>
+                    <EnumValue>
+                      <Name>KEIN</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> kein Fehler</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>F01_WIEGEN_ZEIT</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Steady State nicht innerhalb des Zeitlimits erreicht</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>F02_ZUFUHR_ZEIT</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> B22 nicht innerhalb des Zeitlimits erreicht</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>F03_HEIZEN_ZEIT</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Zieltemperatur nicht innerhalb des Zeitlimits erreicht</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>F04_WERKSTUECK_ENTFERNT</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Werkstueck waehrend des Heizens von B22 entfernt</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>F05_ABTRANSPORT_ZEIT</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> B23 nicht innerhalb des Zeitlimits erreicht</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                  </EnumValueDocumentation>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="qualified_only" Value="" />
+                    <Attribute Name="strict" Value="" />
+                  </Attributes>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">// Fehlerkatalog des Prozesses. Die Zahlenwerte entsprechen spaeter den
+// Codes in der Stammdatentabelle Fehlerart (F01 ... F05).
+{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_Fehlercode :
+(
+	KEIN					:= 0,	// kein Fehler
+	F01_WIEGEN_ZEIT			:= 1,	// Steady State nicht innerhalb des Zeitlimits erreicht
+	F02_ZUFUHR_ZEIT			:= 2,	// B22 nicht innerhalb des Zeitlimits erreicht
+	F03_HEIZEN_ZEIT			:= 3,	// Zieltemperatur nicht innerhalb des Zeitlimits erreicht
+	F04_WERKSTUECK_ENTFERNT	:= 4,	// Werkstueck waehrend des Heizens von B22 entfernt
+	F05_ABTRANSPORT_ZEIT	:= 5	// B23 nicht innerhalb des Zeitlimits erreicht
+);
+END_TYPE
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>c4804c1a-fc9e-415e-99b5-edb965c40a5f</ObjectId>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Fehlerkatalog des Prozesses. Die Zahlenwerte entsprechen spaeter den
+ Codes in der Stammdatentabelle Fehlerart (F01 ... F05).</xhtml>
+              </documentation>
+            </dataType>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+            <dataType name="E_Schritt">
+              <baseType>
+                <enum>
+                  <values>
+                    <value name="INIT" value="0" />
+                    <value name="TARA" value="1" />
+                    <value name="WIEGEN_WARTEN" value="10" />
+                    <value name="WIEGEN_AKTIV" value="11" />
+                    <value name="WIEGEN_ENTNAHME" value="12" />
+                    <value name="ZUFUHR_WARTEN" value="20" />
+                    <value name="ZUFUHR_AKTIV" value="21" />
+                    <value name="HEIZEN_WARTEN" value="30" />
+                    <value name="HEIZEN_AKTIV" value="31" />
+                    <value name="ABTRANSPORT_WARTEN" value="40" />
+                    <value name="ABTRANSPORT_AKTIV" value="41" />
+                    <value name="ABTRANSPORT_ENTNAHME" value="42" />
+                    <value name="FEHLER" value="99" />
+                  </values>
+                </enum>
+              </baseType>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/enumvaluedocumentation" handleUnknown="implementation">
+                  <EnumValueDocumentation>
+                    <EnumValue>
+                      <Name>INIT</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Lauflicht, wartet auf Taster 1 fuer Tara</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>TARA</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Tara-Impuls an die Waagenklemme</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>WIEGEN_WARTEN</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 1: wartet auf Werkstueck (LED 1 langsam)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>WIEGEN_AKTIV</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 1: wartet auf Steady State (LED 1 schnell)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>WIEGEN_ENTNAHME</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 1: Gewicht erfasst, wartet auf Entnahme (LED 1 an)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>ZUFUHR_WARTEN</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 2: wartet auf Werkstueck vor B20 (LED 2 langsam)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>ZUFUHR_AKTIV</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 2: Transport B20 -&gt; B22 (LED 2 schnell)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>HEIZEN_WARTEN</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 3: wartet auf Freigabe mit Taster 3 (LED 3 langsam)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>HEIZEN_AKTIV</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 3: Lampe an bis Zieltemperatur (LED 3 schnell)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>ABTRANSPORT_WARTEN</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 4: wartet auf Freigabe mit Taster 4 (LED 4 langsam)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>ABTRANSPORT_AKTIV</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 4: Transport bis B23 (LED 4 schnell)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>ABTRANSPORT_ENTNAHME</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritt 4: wartet auf Entnahme an B23 (LED 4 an)</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                    <EnumValue>
+                      <Name>FEHLER</Name>
+                      <Documentation>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml"> Fehlerzustand: alle LEDs blinken schnell, Quittierung mit Taster 1 + 2</xhtml>
+                      </Documentation>
+                    </EnumValue>
+                  </EnumValueDocumentation>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="qualified_only" Value="" />
+                    <Attribute Name="strict" Value="" />
+                  </Attributes>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">// Schritte der Prozesssteuerung (Schrittkette in MAIN)
+{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_Schritt :
+(
+	INIT					:= 0,	// Lauflicht, wartet auf Taster 1 fuer Tara
+	TARA					:= 1,	// Tara-Impuls an die Waagenklemme
+	WIEGEN_WARTEN			:= 10,	// Schritt 1: wartet auf Werkstueck (LED 1 langsam)
+	WIEGEN_AKTIV			:= 11,	// Schritt 1: wartet auf Steady State (LED 1 schnell)
+	WIEGEN_ENTNAHME			:= 12,	// Schritt 1: Gewicht erfasst, wartet auf Entnahme (LED 1 an)
+	ZUFUHR_WARTEN			:= 20,	// Schritt 2: wartet auf Werkstueck vor B20 (LED 2 langsam)
+	ZUFUHR_AKTIV			:= 21,	// Schritt 2: Transport B20 -&gt; B22 (LED 2 schnell)
+	HEIZEN_WARTEN			:= 30,	// Schritt 3: wartet auf Freigabe mit Taster 3 (LED 3 langsam)
+	HEIZEN_AKTIV			:= 31,	// Schritt 3: Lampe an bis Zieltemperatur (LED 3 schnell)
+	ABTRANSPORT_WARTEN		:= 40,	// Schritt 4: wartet auf Freigabe mit Taster 4 (LED 4 langsam)
+	ABTRANSPORT_AKTIV		:= 41,	// Schritt 4: Transport bis B23 (LED 4 schnell)
+	ABTRANSPORT_ENTNAHME	:= 42,	// Schritt 4: wartet auf Entnahme an B23 (LED 4 an)
+	FEHLER					:= 99	// Fehlerzustand: alle LEDs blinken schnell, Quittierung mit Taster 1 + 2
+);
+END_TYPE
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>6a37c11e-5b86-4884-99c0-6ac0f130cd33</ObjectId>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Schritte der Prozesssteuerung (Schrittkette in MAIN)</xhtml>
+              </documentation>
+            </dataType>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/datatype" handleUnknown="implementation">
+            <dataType name="ST_Durchlauf">
+              <baseType>
+                <struct>
+                  <variable name="fGewicht">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Gewicht in g (bei Steady State)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tWiegedauer">
+                    <type>
+                      <TIME />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Gewicht &gt; Schwelle bis Steady State</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bWiegenOk">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="tZufuhrZwischenzeit">
+                    <type>
+                      <TIME />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> B20 -&gt; B21</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tZufuhrDauer">
+                    <type>
+                      <TIME />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> B20 -&gt; B22</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bZufuhrOk">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="fStarttemperatur">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Temperatur in Grad C beim Einschalten der Lampe</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tHeizdauer">
+                    <type>
+                      <TIME />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Lampe an bis Zieltemperatur</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="aTemperatur">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="GVL_Param.N_TEMP_WERTE_MAX" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Temperaturverlauf</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="nAnzTemperaturwerte">
+                    <type>
+                      <INT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Anzahl gueltiger Eintraege in aTemperatur</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bHeizenOk">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="tAbtransportDauer">
+                    <type>
+                      <TIME />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster 4 bis B23</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bAbtransportOk">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="eFehler">
+                    <type>
+                      <derived name="E_Fehlercode" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> KEIN = Durchlauf regulaer beendet</xhtml>
+                    </documentation>
+                  </variable>
+                </struct>
+              </baseType>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">// Alle Messdaten eines Durchlaufs. Wird waehrend des Prozesses gefuellt und
+// am Ende des Durchlaufs (regulaer oder im Fehlerfall) als Ganzes uebergeben.
+// Bei einem Abbruch sind nur die bis dahin erfassten Teilwerte gefuellt;
+// die Flags bXxxOk zeigen, welche Schritte regulaer abgeschlossen wurden.
+TYPE ST_Durchlauf :
+STRUCT
+	// Schritt 1: Wiegen
+	fGewicht				: REAL;		// Gewicht in g (bei Steady State)
+	tWiegedauer				: TIME;		// Gewicht &gt; Schwelle bis Steady State
+	bWiegenOk				: BOOL;
+
+	// Schritt 2: Zufuhr zum Ofen
+	tZufuhrZwischenzeit		: TIME;		// B20 -&gt; B21
+	tZufuhrDauer			: TIME;		// B20 -&gt; B22
+	bZufuhrOk				: BOOL;
+
+	// Schritt 3: Heizen
+	fStarttemperatur		: REAL;		// Temperatur in Grad C beim Einschalten der Lampe
+	tHeizdauer				: TIME;		// Lampe an bis Zieltemperatur
+	aTemperatur				: ARRAY[1..GVL_Param.N_TEMP_WERTE_MAX] OF REAL;	// Temperaturverlauf
+	nAnzTemperaturwerte		: INT;		// Anzahl gueltiger Eintraege in aTemperatur
+	bHeizenOk				: BOOL;
+
+	// Schritt 4: Abtransport
+	tAbtransportDauer		: TIME;		// Taster 4 bis B23
+	bAbtransportOk			: BOOL;
+
+	// Abbruch
+	eFehler					: E_Fehlercode;	// KEIN = Durchlauf regulaer beendet
+END_STRUCT
+END_TYPE
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>3cdf6a46-5c6f-4ac2-9c32-b6acff342519</ObjectId>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alle Messdaten eines Durchlaufs. Wird waehrend des Prozesses gefuellt und
+ am Ende des Durchlaufs (regulaer oder im Fehlerfall) als Ganzes uebergeben.
+ Bei einem Abbruch sind nur die bis dahin erfassten Teilwerte gefuellt;
+ die Flags bXxxOk zeigen, welche Schritte regulaer abgeschlossen wurden.</xhtml>
+              </documentation>
+            </dataType>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="FB_Prozess" pouType="functionBlock">
+              <interface>
+                <inputVars>
+                  <variable name="bBlinkLangsam">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Blinktakte fuer die LEDs (aus MAIN)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bBlinkSchnell">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                      <InterfaceAsPlainText>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml">// Prozesssteuerung des Demonstrators: Wiegen -&gt; Zufuhr -&gt; Heizen -&gt; Abtransport.
+// Liest die Eingaenge und schreibt die Ausgaenge direkt ueber GVL.
+// Die Messdaten eines Durchlaufs werden in stDurchlauf gesammelt; am Ende
+// eines Durchlaufs (regulaer oder Fehler) steht eine Kopie in
+// stLetzterDurchlauf und bDurchlaufFertig ist fuer genau einen Zyklus TRUE.
+// Diese beiden Ausgaenge sind die Schnittstelle zur Datenbank.
+FUNCTION_BLOCK FB_Prozess
+VAR_INPUT
+	bBlinkLangsam			: BOOL;				// Blinktakte fuer die LEDs (aus MAIN)
+	bBlinkSchnell			: BOOL;
+END_VAR
+VAR_OUTPUT
+	eSchritt				: E_Schritt := E_Schritt.INIT;	// aktueller Schritt
+	bDurchlaufFertig		: BOOL;				// TRUE fuer einen Zyklus nach Ende eines Durchlaufs
+	stLetzterDurchlauf		: ST_Durchlauf;		// Daten des zuletzt beendeten Durchlaufs
+	nAnzahlDurchlaeufe		: UDINT;			// beendete Durchlaeufe seit Programmstart
+END_VAR
+VAR
+	// --- Schrittkette ---
+	eSchrittVorher			: E_Schritt := E_Schritt.INIT;
+	bSchrittWechsel			: BOOL;		// TRUE im ersten Zyklus nach einem Schrittwechsel
+	fbSchrittzeit			: TON;		// Zeit seit Eintritt in den aktuellen Schritt (ET)
+
+	// --- aufbereitete Eingaenge ---
+	fGewicht				: REAL;		// g
+	fTemperatur				: REAL;		// Grad C
+	nGeschwindigkeit		: INT;		// Sollgeschwindigkeit Band aus Poti R10
+	rtTaster1				: R_TRIG;
+	rtTaster3				: R_TRIG;
+	rtTaster4				: R_TRIG;
+	fbTaster1Lang			: TON;		// Taster 1 lange gedrueckt -&gt; INIT
+
+	// --- Lauflicht im Schritt INIT ---
+	fbTaktLauflicht			: TON;
+	nLauflicht				: INT := 1;
+	aLed					: ARRAY[1..4] OF BOOL;
+
+	// --- Messdaten ---
+	stDurchlauf				: ST_Durchlauf;		// laufender Durchlauf
+	stDurchlaufLeer			: ST_Durchlauf;		// wird nie beschrieben, dient zum Leeren
+	nTempIndex				: INT;
+
+	// --- Hilfsvariablen ---
+	eNeuerFehler			: E_Fehlercode;
+	bDurchlaufAbschliessen	: BOOL;
+	i						: INT;
+END_VAR
+</xhtml>
+                      </InterfaceAsPlainText>
+                    </data>
+                  </addData>
+                </inputVars>
+                <outputVars>
+                  <variable name="eSchritt">
+                    <type>
+                      <derived name="E_Schritt" />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="E_Schritt.INIT" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> aktueller Schritt</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bDurchlaufFertig">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE fuer einen Zyklus nach Ende eines Durchlaufs</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="stLetzterDurchlauf">
+                    <type>
+                      <derived name="ST_Durchlauf" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Daten des zuletzt beendeten Durchlaufs</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="nAnzahlDurchlaeufe">
+                    <type>
+                      <UDINT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> beendete Durchlaeufe seit Programmstart</xhtml>
+                    </documentation>
+                  </variable>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                      <InterfaceAsPlainText>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml">// Prozesssteuerung des Demonstrators: Wiegen -&gt; Zufuhr -&gt; Heizen -&gt; Abtransport.
+// Liest die Eingaenge und schreibt die Ausgaenge direkt ueber GVL.
+// Die Messdaten eines Durchlaufs werden in stDurchlauf gesammelt; am Ende
+// eines Durchlaufs (regulaer oder Fehler) steht eine Kopie in
+// stLetzterDurchlauf und bDurchlaufFertig ist fuer genau einen Zyklus TRUE.
+// Diese beiden Ausgaenge sind die Schnittstelle zur Datenbank.
+FUNCTION_BLOCK FB_Prozess
+VAR_INPUT
+	bBlinkLangsam			: BOOL;				// Blinktakte fuer die LEDs (aus MAIN)
+	bBlinkSchnell			: BOOL;
+END_VAR
+VAR_OUTPUT
+	eSchritt				: E_Schritt := E_Schritt.INIT;	// aktueller Schritt
+	bDurchlaufFertig		: BOOL;				// TRUE fuer einen Zyklus nach Ende eines Durchlaufs
+	stLetzterDurchlauf		: ST_Durchlauf;		// Daten des zuletzt beendeten Durchlaufs
+	nAnzahlDurchlaeufe		: UDINT;			// beendete Durchlaeufe seit Programmstart
+END_VAR
+VAR
+	// --- Schrittkette ---
+	eSchrittVorher			: E_Schritt := E_Schritt.INIT;
+	bSchrittWechsel			: BOOL;		// TRUE im ersten Zyklus nach einem Schrittwechsel
+	fbSchrittzeit			: TON;		// Zeit seit Eintritt in den aktuellen Schritt (ET)
+
+	// --- aufbereitete Eingaenge ---
+	fGewicht				: REAL;		// g
+	fTemperatur				: REAL;		// Grad C
+	nGeschwindigkeit		: INT;		// Sollgeschwindigkeit Band aus Poti R10
+	rtTaster1				: R_TRIG;
+	rtTaster3				: R_TRIG;
+	rtTaster4				: R_TRIG;
+	fbTaster1Lang			: TON;		// Taster 1 lange gedrueckt -&gt; INIT
+
+	// --- Lauflicht im Schritt INIT ---
+	fbTaktLauflicht			: TON;
+	nLauflicht				: INT := 1;
+	aLed					: ARRAY[1..4] OF BOOL;
+
+	// --- Messdaten ---
+	stDurchlauf				: ST_Durchlauf;		// laufender Durchlauf
+	stDurchlaufLeer			: ST_Durchlauf;		// wird nie beschrieben, dient zum Leeren
+	nTempIndex				: INT;
+
+	// --- Hilfsvariablen ---
+	eNeuerFehler			: E_Fehlercode;
+	bDurchlaufAbschliessen	: BOOL;
+	i						: INT;
+END_VAR
+</xhtml>
+                      </InterfaceAsPlainText>
+                    </data>
+                  </addData>
+                </outputVars>
+                <localVars>
+                  <variable name="eSchrittVorher">
+                    <type>
+                      <derived name="E_Schritt" />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="E_Schritt.INIT" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> --- Schrittkette ---</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bSchrittWechsel">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE im ersten Zyklus nach einem Schrittwechsel</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fbSchrittzeit">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Zeit seit Eintritt in den aktuellen Schritt (ET)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fGewicht">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> g</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fTemperatur">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Grad C</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="nGeschwindigkeit">
+                    <type>
+                      <INT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Sollgeschwindigkeit Band aus Poti R10</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rtTaster1">
+                    <type>
+                      <derived name="R_TRIG" />
+                    </type>
+                  </variable>
+                  <variable name="rtTaster3">
+                    <type>
+                      <derived name="R_TRIG" />
+                    </type>
+                  </variable>
+                  <variable name="rtTaster4">
+                    <type>
+                      <derived name="R_TRIG" />
+                    </type>
+                  </variable>
+                  <variable name="fbTaster1Lang">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Taster 1 lange gedrueckt -&gt; INIT</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fbTaktLauflicht">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> --- Lauflicht im Schritt INIT ---</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="nLauflicht">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1" />
+                    </initialValue>
+                  </variable>
+                  <variable name="aLed">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="4" />
+                        <baseType>
+                          <BOOL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="stDurchlauf">
+                    <type>
+                      <derived name="ST_Durchlauf" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> laufender Durchlauf</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="stDurchlaufLeer">
+                    <type>
+                      <derived name="ST_Durchlauf" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> wird nie beschrieben, dient zum Leeren</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="nTempIndex">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="eNeuerFehler">
+                    <type>
+                      <derived name="E_Fehlercode" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> --- Hilfsvariablen ---</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="bDurchlaufAbschliessen">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="i">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                      <InterfaceAsPlainText>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml">// Prozesssteuerung des Demonstrators: Wiegen -&gt; Zufuhr -&gt; Heizen -&gt; Abtransport.
+// Liest die Eingaenge und schreibt die Ausgaenge direkt ueber GVL.
+// Die Messdaten eines Durchlaufs werden in stDurchlauf gesammelt; am Ende
+// eines Durchlaufs (regulaer oder Fehler) steht eine Kopie in
+// stLetzterDurchlauf und bDurchlaufFertig ist fuer genau einen Zyklus TRUE.
+// Diese beiden Ausgaenge sind die Schnittstelle zur Datenbank.
+FUNCTION_BLOCK FB_Prozess
+VAR_INPUT
+	bBlinkLangsam			: BOOL;				// Blinktakte fuer die LEDs (aus MAIN)
+	bBlinkSchnell			: BOOL;
+END_VAR
+VAR_OUTPUT
+	eSchritt				: E_Schritt := E_Schritt.INIT;	// aktueller Schritt
+	bDurchlaufFertig		: BOOL;				// TRUE fuer einen Zyklus nach Ende eines Durchlaufs
+	stLetzterDurchlauf		: ST_Durchlauf;		// Daten des zuletzt beendeten Durchlaufs
+	nAnzahlDurchlaeufe		: UDINT;			// beendete Durchlaeufe seit Programmstart
+END_VAR
+VAR
+	// --- Schrittkette ---
+	eSchrittVorher			: E_Schritt := E_Schritt.INIT;
+	bSchrittWechsel			: BOOL;		// TRUE im ersten Zyklus nach einem Schrittwechsel
+	fbSchrittzeit			: TON;		// Zeit seit Eintritt in den aktuellen Schritt (ET)
+
+	// --- aufbereitete Eingaenge ---
+	fGewicht				: REAL;		// g
+	fTemperatur				: REAL;		// Grad C
+	nGeschwindigkeit		: INT;		// Sollgeschwindigkeit Band aus Poti R10
+	rtTaster1				: R_TRIG;
+	rtTaster3				: R_TRIG;
+	rtTaster4				: R_TRIG;
+	fbTaster1Lang			: TON;		// Taster 1 lange gedrueckt -&gt; INIT
+
+	// --- Lauflicht im Schritt INIT ---
+	fbTaktLauflicht			: TON;
+	nLauflicht				: INT := 1;
+	aLed					: ARRAY[1..4] OF BOOL;
+
+	// --- Messdaten ---
+	stDurchlauf				: ST_Durchlauf;		// laufender Durchlauf
+	stDurchlaufLeer			: ST_Durchlauf;		// wird nie beschrieben, dient zum Leeren
+	nTempIndex				: INT;
+
+	// --- Hilfsvariablen ---
+	eNeuerFehler			: E_Fehlercode;
+	bDurchlaufAbschliessen	: BOOL;
+	i						: INT;
+END_VAR
+</xhtml>
+                      </InterfaceAsPlainText>
+                    </data>
+                  </addData>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Prozesssteuerung des Demonstrators: Wiegen -&gt; Zufuhr -&gt; Heizen -&gt; Abtransport.
+ Liest die Eingaenge und schreibt die Ausgaenge direkt ueber GVL.
+ Die Messdaten eines Durchlaufs werden in stDurchlauf gesammelt; am Ende
+ eines Durchlaufs (regulaer oder Fehler) steht eine Kopie in
+ stLetzterDurchlauf und bDurchlaufFertig ist fuer genau einen Zyklus TRUE.
+ Diese beiden Ausgaenge sind die Schnittstelle zur Datenbank.</xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">// =====================================================================
+// 1. Eingaenge aufbereiten
+// =====================================================================
+fGewicht := DINT_TO_REAL(GVL.nWeight) * GVL_Param.F_GEWICHT_FAKTOR;
+fTemperatur := INT_TO_REAL(GVL.nTemperature) * GVL_Param.F_TEMP_FAKTOR + GVL_Param.F_TEMP_OFFSET;
+
+// Poti R10 (0 ... 32767) skaliert die Nenngeschwindigkeit des Bandes
+nGeschwindigkeit := REAL_TO_INT(INT_TO_REAL(MAX(GVL.nPotiR10, 0)) / 32767.0
+                                * INT_TO_REAL(GVL_Param.N_GESCHW_NENN));
+
+rtTaster1(CLK := GVL.bS10);
+rtTaster3(CLK := GVL.bS12);
+rtTaster4(CLK := GVL.bS13);
+fbTaster1Lang(IN := GVL.bS10 AND (eSchritt = E_Schritt.WIEGEN_WARTEN),
+              PT := GVL_Param.tTasterInit);
+
+// =====================================================================
+// 2. Lauflicht (Blinktakte kommen als Eingaenge aus MAIN)
+// =====================================================================
+fbTaktLauflicht(IN := NOT fbTaktLauflicht.Q, PT := T#250MS);
+IF fbTaktLauflicht.Q THEN
+	nLauflicht := (nLauflicht MOD 4) + 1;
+END_IF
+
+// =====================================================================
+// 3. Schrittzeit: startet bei jedem Schrittwechsel neu bei 0
+// =====================================================================
+bSchrittWechsel := (eSchritt &lt;&gt; eSchrittVorher);
+eSchrittVorher := eSchritt;
+fbSchrittzeit(IN := NOT bSchrittWechsel, PT := T#24H);
+
+// =====================================================================
+// 4. Schrittkette
+// =====================================================================
+eNeuerFehler := E_Fehlercode.KEIN;
+
+CASE eSchritt OF
+
+	// ----- INIT: Lauflicht, Tara mit Taster 1 -----------------------
+	E_Schritt.INIT:
+		IF rtTaster1.Q THEN
+			eSchritt := E_Schritt.TARA;
+		END_IF
+
+	E_Schritt.TARA:
+		IF fbSchrittzeit.ET &gt;= GVL_Param.tTaraImpuls THEN
+			eSchritt := E_Schritt.WIEGEN_WARTEN;
+		END_IF
+
+	// ----- Schritt 1: Wiegen ----------------------------------------
+	E_Schritt.WIEGEN_WARTEN:
+		IF fbTaster1Lang.Q THEN
+			eSchritt := E_Schritt.INIT;
+		ELSIF fGewicht &gt; GVL_Param.fGewichtSchwelle THEN
+			stDurchlauf := stDurchlaufLeer;		// neuer Durchlauf beginnt
+			eSchritt := E_Schritt.WIEGEN_AKTIV;
+		END_IF
+
+	E_Schritt.WIEGEN_AKTIV:
+		IF fGewicht &lt; GVL_Param.fGewichtSchwelle THEN
+			// Werkstueck vor Messende wieder entfernt: kein Durchlauf
+			eSchritt := E_Schritt.WIEGEN_WARTEN;
+		ELSIF GVL.bSteadyState AND (fbSchrittzeit.ET &gt;= GVL_Param.tWiegenMin) THEN
+			stDurchlauf.fGewicht := fGewicht;
+			stDurchlauf.tWiegedauer := fbSchrittzeit.ET;
+			stDurchlauf.bWiegenOk := TRUE;
+			eSchritt := E_Schritt.WIEGEN_ENTNAHME;
+		ELSIF fbSchrittzeit.ET &gt;= GVL_Param.tTimeoutWiegen THEN
+			stDurchlauf.tWiegedauer := fbSchrittzeit.ET;
+			eNeuerFehler := E_Fehlercode.F01_WIEGEN_ZEIT;
+		END_IF
+
+	E_Schritt.WIEGEN_ENTNAHME:
+		IF fGewicht &lt; GVL_Param.fGewichtSchwelle THEN
+			eSchritt := E_Schritt.ZUFUHR_WARTEN;
+		END_IF
+
+	// ----- Schritt 2: Zufuhr zum Ofen -------------------------------
+	E_Schritt.ZUFUHR_WARTEN:
+		IF GVL.bB20 THEN
+			eSchritt := E_Schritt.ZUFUHR_AKTIV;	// Band startet automatisch
+		END_IF
+
+	E_Schritt.ZUFUHR_AKTIV:
+		IF GVL.bB21 AND (stDurchlauf.tZufuhrZwischenzeit = T#0S) THEN
+			stDurchlauf.tZufuhrZwischenzeit := fbSchrittzeit.ET;
+		END_IF
+		IF GVL.bB22 THEN
+			stDurchlauf.tZufuhrDauer := fbSchrittzeit.ET;
+			stDurchlauf.bZufuhrOk := TRUE;
+			eSchritt := E_Schritt.HEIZEN_WARTEN;
+		ELSIF fbSchrittzeit.ET &gt;= GVL_Param.tTimeoutZufuhr THEN
+			stDurchlauf.tZufuhrDauer := fbSchrittzeit.ET;
+			eNeuerFehler := E_Fehlercode.F02_ZUFUHR_ZEIT;
+		END_IF
+
+	// ----- Schritt 3: Heizen ----------------------------------------
+	E_Schritt.HEIZEN_WARTEN:
+		IF rtTaster3.Q AND GVL.bB22 AND (fTemperatur &lt; GVL_Param.fTempFreigabe) THEN
+			stDurchlauf.fStarttemperatur := fTemperatur;
+			eSchritt := E_Schritt.HEIZEN_AKTIV;
+		END_IF
+
+	E_Schritt.HEIZEN_AKTIV:
+		// Temperaturverlauf abtasten: Index aus der vergangenen Zeit,
+		// erster Wert bei t = 0
+		nTempIndex := UDINT_TO_INT(TIME_TO_UDINT(fbSchrittzeit.ET)
+		                           / TIME_TO_UDINT(GVL_Param.tAbtastung)) + 1;
+		IF (nTempIndex &gt; stDurchlauf.nAnzTemperaturwerte)
+		   AND (nTempIndex &lt;= GVL_Param.N_TEMP_WERTE_MAX) THEN
+			stDurchlauf.aTemperatur[nTempIndex] := fTemperatur;
+			stDurchlauf.nAnzTemperaturwerte := nTempIndex;
+		END_IF
+
+		IF NOT GVL.bB22 THEN
+			stDurchlauf.tHeizdauer := fbSchrittzeit.ET;
+			eNeuerFehler := E_Fehlercode.F04_WERKSTUECK_ENTFERNT;
+		ELSIF fTemperatur &gt; GVL_Param.fTempZiel THEN
+			stDurchlauf.tHeizdauer := fbSchrittzeit.ET;
+			stDurchlauf.bHeizenOk := TRUE;
+			eSchritt := E_Schritt.ABTRANSPORT_WARTEN;
+		ELSIF fbSchrittzeit.ET &gt;= GVL_Param.tTimeoutHeizen THEN
+			stDurchlauf.tHeizdauer := fbSchrittzeit.ET;
+			eNeuerFehler := E_Fehlercode.F03_HEIZEN_ZEIT;
+		END_IF
+
+	// ----- Schritt 4: Abtransport -----------------------------------
+	E_Schritt.ABTRANSPORT_WARTEN:
+		IF rtTaster4.Q THEN
+			eSchritt := E_Schritt.ABTRANSPORT_AKTIV;
+		END_IF
+
+	E_Schritt.ABTRANSPORT_AKTIV:
+		IF GVL.bB23 THEN
+			stDurchlauf.tAbtransportDauer := fbSchrittzeit.ET;
+			stDurchlauf.bAbtransportOk := TRUE;
+			eSchritt := E_Schritt.ABTRANSPORT_ENTNAHME;
+		ELSIF fbSchrittzeit.ET &gt;= GVL_Param.tTimeoutAbtransport THEN
+			stDurchlauf.tAbtransportDauer := fbSchrittzeit.ET;
+			eNeuerFehler := E_Fehlercode.F05_ABTRANSPORT_ZEIT;
+		END_IF
+
+	E_Schritt.ABTRANSPORT_ENTNAHME:
+		IF NOT GVL.bB23 THEN
+			bDurchlaufAbschliessen := TRUE;		// regulaeres Ende
+			eSchritt := E_Schritt.WIEGEN_WARTEN;
+		END_IF
+
+	// ----- Fehlerzustand --------------------------------------------
+	E_Schritt.FEHLER:
+		// Quittieren: Waage leer, B20/B22/B23 frei, Taster 1 und 2 gleichzeitig
+		IF (fGewicht &lt; GVL_Param.fGewichtSchwelle)
+		   AND NOT GVL.bB20 AND NOT GVL.bB22 AND NOT GVL.bB23
+		   AND GVL.bS10 AND GVL.bS11 THEN
+			eSchritt := E_Schritt.WIEGEN_WARTEN;
+		END_IF
+
+END_CASE
+
+// =====================================================================
+// 5. Fehler und Ende des Durchlaufs
+// =====================================================================
+IF eNeuerFehler &lt;&gt; E_Fehlercode.KEIN THEN
+	stDurchlauf.eFehler := eNeuerFehler;
+	bDurchlaufAbschliessen := TRUE;		// Abbruch: Teilwerte bleiben erhalten
+	eSchritt := E_Schritt.FEHLER;
+END_IF
+
+bDurchlaufFertig := FALSE;
+IF bDurchlaufAbschliessen THEN
+	stLetzterDurchlauf := stDurchlauf;
+	stDurchlauf := stDurchlaufLeer;
+	nAnzahlDurchlaeufe := nAnzahlDurchlaeufe + 1;
+	bDurchlaufFertig := TRUE;
+	bDurchlaufAbschliessen := FALSE;
+END_IF
+
+// =====================================================================
+// 6. Ausgaenge
+// =====================================================================
+// LEDs: abgeschlossene Schritte des laufenden Durchlaufs leuchten dauerhaft,
+// der aktuelle Schritt blinkt langsam (wartet) bzw. schnell (aktiv)
+aLed[1] := stDurchlauf.bWiegenOk;
+aLed[2] := stDurchlauf.bZufuhrOk;
+aLed[3] := stDurchlauf.bHeizenOk;
+aLed[4] := stDurchlauf.bAbtransportOk;
+
+CASE eSchritt OF
+	E_Schritt.INIT:
+		FOR i := 1 TO 4 DO
+			aLed[i] := (i = nLauflicht);
+		END_FOR
+	E_Schritt.TARA:
+		FOR i := 1 TO 4 DO
+			aLed[i] := TRUE;
+		END_FOR
+	E_Schritt.WIEGEN_WARTEN:		aLed[1] := bBlinkLangsam;
+	E_Schritt.WIEGEN_AKTIV:			aLed[1] := bBlinkSchnell;
+	E_Schritt.ZUFUHR_WARTEN:		aLed[2] := bBlinkLangsam;
+	E_Schritt.ZUFUHR_AKTIV:			aLed[2] := bBlinkSchnell;
+	E_Schritt.HEIZEN_WARTEN:		aLed[3] := bBlinkLangsam;
+	E_Schritt.HEIZEN_AKTIV:			aLed[3] := bBlinkSchnell;
+	E_Schritt.ABTRANSPORT_WARTEN:	aLed[4] := bBlinkLangsam;
+	E_Schritt.ABTRANSPORT_AKTIV:	aLed[4] := bBlinkSchnell;
+	E_Schritt.FEHLER:
+		FOR i := 1 TO 4 DO
+			aLed[i] := bBlinkSchnell;
+		END_FOR
+END_CASE
+
+GVL.bLED10 := aLed[1];
+GVL.bLED11 := aLed[2];
+GVL.bLED12 := aLed[3];
+GVL.bLED13 := aLed[4];
+
+// Aktoren nur in den aktiven Schritten, damit sind sie im Fehlerzustand
+// und in allen anderen Schritten automatisch aus
+GVL.bStepperEnable := (eSchritt = E_Schritt.ZUFUHR_AKTIV)
+                      OR (eSchritt = E_Schritt.ABTRANSPORT_AKTIV);
+IF GVL.bStepperEnable THEN
+	GVL.nStepperVelocity := nGeschwindigkeit;
+ELSE
+	GVL.nStepperVelocity := 0;
+END_IF
+
+IF eSchritt = E_Schritt.HEIZEN_AKTIV THEN
+	GVL.nHeatingPower := GVL_Param.N_HEIZLEISTUNG_EIN;
+ELSE
+	GVL.nHeatingPower := 0;
+END_IF
+
+GVL.bTara := (eSchritt = E_Schritt.TARA);
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">// Prozesssteuerung des Demonstrators: Wiegen -&gt; Zufuhr -&gt; Heizen -&gt; Abtransport.
+// Liest die Eingaenge und schreibt die Ausgaenge direkt ueber GVL.
+// Die Messdaten eines Durchlaufs werden in stDurchlauf gesammelt; am Ende
+// eines Durchlaufs (regulaer oder Fehler) steht eine Kopie in
+// stLetzterDurchlauf und bDurchlaufFertig ist fuer genau einen Zyklus TRUE.
+// Diese beiden Ausgaenge sind die Schnittstelle zur Datenbank.
+FUNCTION_BLOCK FB_Prozess
+VAR_INPUT
+	bBlinkLangsam			: BOOL;				// Blinktakte fuer die LEDs (aus MAIN)
+	bBlinkSchnell			: BOOL;
+END_VAR
+VAR_OUTPUT
+	eSchritt				: E_Schritt := E_Schritt.INIT;	// aktueller Schritt
+	bDurchlaufFertig		: BOOL;				// TRUE fuer einen Zyklus nach Ende eines Durchlaufs
+	stLetzterDurchlauf		: ST_Durchlauf;		// Daten des zuletzt beendeten Durchlaufs
+	nAnzahlDurchlaeufe		: UDINT;			// beendete Durchlaeufe seit Programmstart
+END_VAR
+VAR
+	// --- Schrittkette ---
+	eSchrittVorher			: E_Schritt := E_Schritt.INIT;
+	bSchrittWechsel			: BOOL;		// TRUE im ersten Zyklus nach einem Schrittwechsel
+	fbSchrittzeit			: TON;		// Zeit seit Eintritt in den aktuellen Schritt (ET)
+
+	// --- aufbereitete Eingaenge ---
+	fGewicht				: REAL;		// g
+	fTemperatur				: REAL;		// Grad C
+	nGeschwindigkeit		: INT;		// Sollgeschwindigkeit Band aus Poti R10
+	rtTaster1				: R_TRIG;
+	rtTaster3				: R_TRIG;
+	rtTaster4				: R_TRIG;
+	fbTaster1Lang			: TON;		// Taster 1 lange gedrueckt -&gt; INIT
+
+	// --- Lauflicht im Schritt INIT ---
+	fbTaktLauflicht			: TON;
+	nLauflicht				: INT := 1;
+	aLed					: ARRAY[1..4] OF BOOL;
+
+	// --- Messdaten ---
+	stDurchlauf				: ST_Durchlauf;		// laufender Durchlauf
+	stDurchlaufLeer			: ST_Durchlauf;		// wird nie beschrieben, dient zum Leeren
+	nTempIndex				: INT;
+
+	// --- Hilfsvariablen ---
+	eNeuerFehler			: E_Fehlercode;
+	bDurchlaufAbschliessen	: BOOL;
+	i						: INT;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>cd9c8253-5726-4a2b-823e-24fc463b2afd</ObjectId>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="MAIN" pouType="program">
+              <interface>
+                <localVars>
+                  <variable name="fbTaktLangsam">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> --- Blinktakte fuer alle LED-Anzeigen ---</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fbTaktSchnell">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                  </variable>
+                  <variable name="bBlinkLangsam">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="bBlinkSchnell">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="fbProzess">
+                    <type>
+                      <derived name="FB_Prozess" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> --- Bausteine ---</xhtml>
+                    </documentation>
+                  </variable>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                      <InterfaceAsPlainText>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml">// Hauptprogramm des Demonstrators: erzeugt die gemeinsamen Blinktakte und
+// ruft die Prozesssteuerung (FB_Prozess) auf.
+PROGRAM MAIN
+VAR
+	// --- Blinktakte fuer alle LED-Anzeigen ---
+	fbTaktLangsam	: TON;
+	fbTaktSchnell	: TON;
+	bBlinkLangsam	: BOOL;
+	bBlinkSchnell	: BOOL;
+
+	// --- Bausteine ---
+	fbProzess		: FB_Prozess;
+END_VAR
+</xhtml>
+                      </InterfaceAsPlainText>
+                    </data>
+                  </addData>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Hauptprogramm des Demonstrators: erzeugt die gemeinsamen Blinktakte und
+ ruft die Prozesssteuerung (FB_Prozess) auf.</xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">// Blinktakte: langsam 1 Hz, schnell 4 Hz
+fbTaktLangsam(IN := NOT fbTaktLangsam.Q, PT := T#500MS);
+IF fbTaktLangsam.Q THEN
+	bBlinkLangsam := NOT bBlinkLangsam;
+END_IF
+
+fbTaktSchnell(IN := NOT fbTaktSchnell.Q, PT := T#125MS);
+IF fbTaktSchnell.Q THEN
+	bBlinkSchnell := NOT bBlinkSchnell;
+END_IF
+
+// Prozess: Wiegen -&gt; Zufuhr -&gt; Heizen -&gt; Abtransport
+fbProzess(
+	bBlinkLangsam := bBlinkLangsam,
+	bBlinkSchnell := bBlinkSchnell);
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">// Hauptprogramm des Demonstrators: erzeugt die gemeinsamen Blinktakte und
+// ruft die Prozesssteuerung (FB_Prozess) auf.
+PROGRAM MAIN
+VAR
+	// --- Blinktakte fuer alle LED-Anzeigen ---
+	fbTaktLangsam	: TON;
+	fbTaktSchnell	: TON;
+	bBlinkLangsam	: BOOL;
+	bBlinkSchnell	: BOOL;
+
+	// --- Bausteine ---
+	fbProzess		: FB_Prozess;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>1bd9f56b-29e7-4e5e-8bf8-15143ee6d060</ObjectId>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/libraries" handleUnknown="implementation">
+            <Libraries>
+              <Library Name="#Tc2_Standard" Namespace="Tc2_Standard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" DefaultResolution="Tc2_Standard, * (Beckhoff Automation GmbH)" />
+              <Library Name="#Tc2_System" Namespace="Tc2_System" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" DefaultResolution="Tc2_System, * (Beckhoff Automation GmbH)" />
+              <Library Name="#Tc3_Module" Namespace="Tc3_Module" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Tc3_Module, * (Beckhoff Automation GmbH)" />
+              <Library Name="#Tc3_GlobalTypes" Namespace="Tc3_GlobalTypes" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="true" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Tc3_GlobalTypes, * (Beckhoff Automation GmbH)" ResolverGuid="9502eb1f-c858-410f-a431-cf1e6abed6ff" />
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>e1458216-ca65-42f8-9fa0-39091f54c2ba</ObjectId>
+                </data>
+              </addData>
+            </Libraries>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>25124b1c-4e67-46b0-a4f2-cd4519c5d5a4</ObjectId>
+          </data>
+        </addData>
+      </resource>
+    </data>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="Prozesssteuerung" ObjectId="25124b1c-4e67-46b0-a4f2-cd4519c5d5a4">
+          <Object Name="Bibliotheksverwalter" ObjectId="e1458216-ca65-42f8-9fa0-39091f54c2ba" />
+          <Folder Name="DUTs">
+            <Object Name="E_Fehlercode" ObjectId="c4804c1a-fc9e-415e-99b5-edb965c40a5f" />
+            <Object Name="E_Schritt" ObjectId="6a37c11e-5b86-4884-99c0-6ac0f130cd33" />
+            <Object Name="ST_Durchlauf" ObjectId="3cdf6a46-5c6f-4ac2-9c32-b6acff342519" />
+          </Folder>
+          <Folder Name="GVLs">
+            <Object Name="GVL_Param" ObjectId="b869b0aa-419b-4c7e-ae1c-da6ec168f3e6" />
+            <Object Name="GVL" ObjectId="246847f0-59f8-4c42-838c-be4f8428a6a0" />
+          </Folder>
+          <Object Name="PlcTask" ObjectId="4329dee3-6f9d-4d06-8ecb-34406d1c4420" />
+          <Folder Name="POUs">
+            <Object Name="FB_Prozess" ObjectId="cd9c8253-5726-4a2b-823e-24fc463b2afd" />
+            <Object Name="MAIN" ObjectId="1bd9f56b-29e7-4e5e-8bf8-15143ee6d060" />
+          </Folder>
+        </Object>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>
